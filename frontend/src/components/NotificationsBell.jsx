@@ -12,12 +12,16 @@ export function NotificationsBell() {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
 
+  // Refetched on language change: the server picks each row's copy per
+  // language and fills in the reader's name (EDITS.md batch 2). A failed
+  // fetch used to leave the panel on "Loading" forever, it settles on the
+  // empty state instead.
   useEffect(() => {
     api
-      .get("/api/notifications")
+      .get(`/api/notifications?lang=${language}`)
       .then(setNotifications)
-      .catch(() => {});
-  }, []);
+      .catch(() => setNotifications((prev) => prev || []));
+  }, [language]);
 
   useEffect(() => {
     if (!open) return;
