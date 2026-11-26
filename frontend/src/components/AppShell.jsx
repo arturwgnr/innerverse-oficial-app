@@ -15,10 +15,10 @@ import { AnalysisWatchProvider, useAnalysisWatch } from "../context/AnalysisWatc
 // Calendar and Settings moved into the sidebar instead. Fast and Analysis
 // swapped (UPDATES.md round 4 #2).
 const NAV_ITEMS = [
-  { to: "/today", key: "home", glyph: "⌂" },
-  { to: "/analysis", key: "analysis", glyph: "∿" },
-  { to: "/fast", key: "fast", glyph: "◈" },
-  { to: "/about-me", key: "aboutMe", glyph: "✦" },
+  { to: "/today", key: "home" },
+  { to: "/analysis", key: "analysis" },
+  { to: "/fast", key: "fast" },
+  { to: "/about-me", key: "aboutMe" },
 ];
 
 // "Início" added as the first item (UPDATES.md round 4 #5), plain glyphs
@@ -31,6 +31,54 @@ const SIDEBAR_ITEMS = [
   { to: "/stats", key: "stats" },
   { to: "/settings", key: "settings" },
 ];
+
+// Bottom nav icons (EDITS.md batch 3): real SVG strokes, replacing the
+// unicode glyphs (⌂ ∿ ◈ ✦) that rendered inconsistently across fonts and
+// read as unfinished next to the rest of the app.
+function NavIcon({ itemKey }) {
+  const common = {
+    width: 20,
+    height: 20,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": true,
+  };
+  switch (itemKey) {
+    case "home":
+      return (
+        <svg {...common}>
+          <path d="M4 11.5 12 4l8 7.5" />
+          <path d="M6 10v9a1 1 0 0 0 1 1h3v-5.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V20h3a1 1 0 0 0 1-1v-9" />
+        </svg>
+      );
+    case "analysis":
+      return (
+        <svg {...common}>
+          <path d="M6 4.5h9l3.5 3.5V19a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1Z" />
+          <path d="M8.5 11h7M8.5 14.5h7M8.5 7.5h4" />
+        </svg>
+      );
+    case "fast":
+      return (
+        <svg {...common}>
+          <path d="M13 3 5.5 13.5H12L11 21l7.5-10.5H12z" />
+        </svg>
+      );
+    case "aboutMe":
+      return (
+        <svg {...common}>
+          <path d="M12 3.5c.6 3.6 1.9 4.9 5.5 5.5-3.6.6-4.9 1.9-5.5 5.5-.6-3.6-1.9-4.9-5.5-5.5 3.6-.6 4.9-1.9 5.5-5.5Z" />
+          <path d="M18 15c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5Z" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
 
 function SidebarIcon({ itemKey }) {
   const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true };
@@ -170,7 +218,10 @@ function AppShellInner() {
           <button type="button" className="app-hamburger" onClick={() => setMenuOpen(true)} aria-label={t.nav.menu}>
             <HamburgerIcon />
           </button>
-          <span className="app-topbar-brand">{t.common.appName}</span>
+          <span className="app-topbar-brand">
+            <img src="/icon/fav-192.png" alt="" width="24" height="24" />
+            {t.common.appName}
+          </span>
           <NotificationsBell />
           {/* Same sign-out action as the sidebar, also reachable straight
               from the top bar without opening the menu (EDITS.md round 5). */}
@@ -248,7 +299,7 @@ function AppShellInner() {
                     aria-label={showDot ? `${t.nav[item.key]}, ${t.nav.analysisReady}` : undefined}
                   >
                     <span className="bottom-nav-glyph">
-                      {item.glyph}
+                      <NavIcon itemKey={item.key} />
                       {showDot && <span className="bottom-nav-dot" aria-hidden="true" />}
                     </span>
                     {t.nav[item.key]}
@@ -274,7 +325,9 @@ function AppShellInner() {
               return (
                 <li key={item.to} className="bottom-nav-item">
                   <NavLink to={item.to} className={active ? "active" : ""}>
-                    <span className="bottom-nav-glyph">{item.glyph}</span>
+                    <span className="bottom-nav-glyph">
+                      <NavIcon itemKey={item.key} />
+                    </span>
                     {t.nav[item.key]}
                   </NavLink>
                 </li>

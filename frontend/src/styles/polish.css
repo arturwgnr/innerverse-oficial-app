@@ -1,0 +1,464 @@
+/* App-wide aesthetic uplift (EDITS.md batch 3): brings every in-app screen
+   to the same bar as the Login/Register redesign. Visual only, no logic.
+   Loaded last (index.css) on purpose, so it refines the shared primitives
+   in one place instead of rewriting each page's stylesheet, and anything
+   hand-tuned per page that isn't touched here stays exactly as it was.
+   Same identity throughout: OKLCH palette, nebula/grain/surface, Fraunces
+   for display, Figtree for UI. Motion follows emil-design-eng (custom
+   ease-out, transform/opacity only, hover gated to fine pointers). */
+
+:root {
+  /* A glass card reads as a lit object, not a flat sticker: a 1px white
+     highlight along its top edge plus a two-layer soft shadow. */
+  --polish-highlight: inset 0 1px 0 oklch(1 0 0 / 0.75);
+  --polish-shadow:
+    0 1px 2px oklch(0.4 0.04 285 / 0.05),
+    0 10px 28px -14px color-mix(in oklab, var(--tone-1) 40%, oklch(0.4 0.08 292 / 0.22));
+  --polish-shadow-hover:
+    0 2px 4px oklch(0.4 0.04 285 / 0.06),
+    0 22px 44px -18px color-mix(in oklab, var(--tone-1) 50%, oklch(0.4 0.08 292 / 0.3));
+  --polish-ring: 0 0 0 4px color-mix(in oklab, var(--violet) 18%, transparent);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--violet) 26%, transparent);
+  color: var(--foreground);
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern", "liga";
+}
+
+/* One consistent keyboard focus treatment everywhere: a soft violet halo,
+   same as the auth inputs, instead of the browser's hard outline. */
+:where(a, button, [role="tab"], select, summary):focus-visible {
+  outline: none;
+  box-shadow: var(--polish-ring);
+}
+
+/* ---------- Surfaces ---------- */
+
+.glass {
+  border-color: color-mix(in oklab, oklch(1 0 0) 55%, var(--surface-border));
+  box-shadow: var(--polish-highlight), var(--polish-shadow);
+}
+
+/* ---------- Typography hierarchy ---------- */
+
+.screen-title {
+  margin-bottom: var(--space-8);
+}
+
+.screen-title-eyebrow {
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: color-mix(in oklab, var(--primary) 70%, var(--muted-foreground));
+}
+
+.screen-title h1 {
+  font-size: clamp(2.1rem, 8vw, 2.7rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-bottom: 0;
+}
+
+.screen-title-sub {
+  max-width: 34em;
+  font-size: 0.95rem;
+}
+
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+/* Every screen arrives with one soft rise instead of popping in. Only the
+   page root animates (it remounts on navigation), never nested content. */
+/* fill-mode backwards (not both): once finished nothing is left applied,
+   a lingering transform would turn the page root into the containing block
+   for its position:fixed modals. */
+.app-content > * {
+  animation: polish-rise 0.5s var(--ease-out) backwards;
+}
+
+@keyframes polish-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ---------- Buttons ---------- */
+
+.button-primary,
+.button-secondary {
+  min-height: 48px;
+  padding: var(--space-3) var(--space-6);
+  font-size: 0.95rem;
+  letter-spacing: 0.005em;
+}
+
+/* A faint top sheen on the primary button gives it material, same violet. */
+.button-primary {
+  background-image: linear-gradient(180deg, oklch(1 0 0 / 0.14), oklch(1 0 0 / 0) 55%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.22),
+    0 1px 2px oklch(from var(--primary) l c h / 0.3),
+    0 10px 24px -8px oklch(from var(--primary) l c h / 0.45);
+}
+
+.button-primary:hover {
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.26),
+    0 2px 4px oklch(from var(--primary) l c h / 0.3),
+    0 14px 30px -10px oklch(from var(--primary) l c h / 0.55),
+    0 0 22px 0 oklch(from var(--primary) l c h / 0.22);
+}
+
+.button-primary:active {
+  transform: scale(0.98);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.18),
+    0 4px 12px -6px oklch(from var(--primary) l c h / 0.45);
+}
+
+.button-secondary {
+  background: oklch(1 0 0 / 0.88);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px oklch(0.4 0.05 292 / 0.06);
+}
+
+.button-secondary:active,
+.button-ghost:active,
+.link-button:active {
+  transform: scale(0.97);
+}
+
+/* ---------- Inputs ---------- */
+
+input,
+textarea {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: oklch(1 0 0 / 0.86);
+  padding: 14px 16px;
+  line-height: 1.5;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.25s var(--ease-out),
+    background-color 0.2s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: color-mix(in oklab, var(--foreground) 38%, transparent);
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
+  background: oklch(1 0 0);
+  box-shadow: var(--polish-ring);
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  color: var(--foreground);
+  padding: 10px 38px 10px 16px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background-color: oklch(1 0 0 / 0.86);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6480' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.25s var(--ease-out);
+}
+
+/* .glass's background shorthand would wipe the chevron, restate it. */
+select.glass,
+.analysis-filters select,
+.entry-prompt-select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6480' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 38px;
+}
+
+select:focus {
+  outline: none;
+  border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
+  box-shadow: var(--polish-ring);
+}
+
+.entry-textarea {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  line-height: 1.65;
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+}
+
+.field-label,
+.settings-field {
+  font-weight: 500;
+  font-size: 0.82rem;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Top bar, sidebar, bottom nav ---------- */
+
+.app-topbar {
+  background: color-mix(in oklab, var(--background) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: none;
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  box-shadow: none;
+  padding: var(--space-3) var(--space-5);
+}
+
+.app-topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.08rem;
+  letter-spacing: var(--tracking-tight);
+}
+
+.app-topbar-brand img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 3px 8px oklch(0.44 0.12 292 / 0.25));
+}
+
+.app-hamburger,
+.app-topbar-signout,
+.app-topbar-notifications {
+  width: 38px;
+  height: 38px;
+}
+
+.app-sidebar {
+  box-shadow: 24px 0 60px -30px oklch(0.3 0.08 292 / 0.35);
+}
+
+.app-sidebar-links a {
+  border-radius: var(--radius-md);
+  transition:
+    background-color 0.25s var(--ease-out),
+    color 0.2s ease,
+    transform 0.16s var(--ease-out);
+}
+
+.app-sidebar-links a:active {
+  transform: scale(0.98);
+}
+
+.bottom-nav {
+  padding: 6px;
+  border-radius: 28px;
+  background: color-mix(in oklab, oklch(1 0 0) 78%, transparent);
+  border: 1px solid oklch(1 0 0 / 0.85);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    var(--polish-highlight),
+    0 2px 6px oklch(0.4 0.05 292 / 0.06),
+    0 24px 48px -20px oklch(0.35 0.1 292 / 0.38);
+}
+
+.bottom-nav-item a {
+  font-size: 0.66rem;
+  font-weight: 500;
+}
+
+.bottom-nav-glyph svg {
+  display: block;
+}
+
+.bottom-nav-item a.active .bottom-nav-glyph {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--primary) 18%, transparent),
+    0 6px 14px -8px oklch(0.44 0.12 292 / 0.5);
+}
+
+.bottom-nav-add {
+  width: 50px;
+  height: 50px;
+  background-image: linear-gradient(180deg, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0) 60%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.25),
+    0 10px 22px -8px oklch(from var(--primary) l c h / 0.6);
+}
+
+/* ---------- Cards across screens ---------- */
+
+.arrival-card,
+.analysis-card,
+.chapter-card,
+.stats-chart-card,
+.settings-section {
+  border-radius: var(--radius-xl);
+}
+
+.shortcut-card,
+.fast-mood-cell,
+.stats-summary-card {
+  border-radius: var(--radius-lg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shortcut-card:hover,
+  .fast-mood-cell:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--polish-highlight), var(--polish-shadow-hover);
+  }
+}
+
+.shortcut-card:active,
+.fast-mood-cell:active {
+  transform: scale(0.98);
+}
+
+.stats-summary-value {
+  font-size: clamp(2rem, 7vw, 2.5rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-summary-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.settings-section h2,
+.stats-chart-card h2 {
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+/* Analysis reads like a chronicle: generous title, calmer dividers. */
+.analysis-card {
+  padding: var(--space-7) var(--space-6);
+}
+
+.analysis-card h3 {
+  font-size: 1.45rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.analysis-observation {
+  border-top-color: color-mix(in oklab, var(--border) 70%, transparent);
+}
+
+.analysis-observation p {
+  color: color-mix(in oklab, var(--foreground) 82%, transparent);
+  line-height: 1.7;
+}
+
+.analysis-day-header {
+  font-weight: 600;
+  color: color-mix(in oklab, var(--primary) 60%, var(--muted-foreground));
+}
+
+.analysis-week-arrow {
+  width: 36px;
+  height: 36px;
+  background: oklch(1 0 0 / 0.85);
+}
+
+.analysis-week-arrow:active {
+  transform: scale(0.94);
+}
+
+.correction-buttons button {
+  padding: 6px 14px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  background: oklch(1 0 0 / 0.7);
+}
+
+.correction-buttons button.active {
+  border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  color: var(--accent-foreground);
+  background: var(--accent);
+}
+
+.correction-buttons button.accent.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.fast-reason-chip {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--border) 90%, transparent);
+}
+
+.fast-reason-chip:active {
+  transform: scale(0.96);
+}
+
+.calendar-cell {
+  transition:
+    transform 0.16s var(--ease-out),
+    box-shadow 0.25s var(--ease-out);
+}
+
+/* ---------- Modals, toasts, panels ---------- */
+
+.modal-backdrop {
+  background: oklch(from var(--foreground) l c h / 0.26);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.modal {
+  border-radius: var(--radius-2xl);
+  box-shadow:
+    var(--polish-highlight),
+    0 2px 6px oklch(0.4 0.05 292 / 0.06),
+    0 40px 80px -30px oklch(0.3 0.1 292 / 0.45);
+}
+
+.modal h2 {
+  font-weight: 300;
+  letter-spacing: -0.025em;
+}
+
+.toast {
+  border-radius: var(--radius-lg);
+  padding: 14px 14px 14px 18px;
+  font-size: 0.88rem;
+  box-shadow:
+    var(--polish-highlight),
+    0 2px 6px oklch(0.4 0.05 292 / 0.06),
+    0 20px 40px -18px oklch(0.3 0.1 292 / 0.4);
+}
+
+.notifications-panel {
+  border-radius: var(--radius-xl);
+  box-shadow:
+    var(--polish-highlight),
+    0 24px 56px -22px oklch(0.3 0.1 292 / 0.42);
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .app-content > * {
+    animation: none;
+  }
+}

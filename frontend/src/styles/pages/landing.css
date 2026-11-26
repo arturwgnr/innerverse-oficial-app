@@ -1060,30 +1060,72 @@
   }
 }
 
-/* Small phones: the stage shrinks as one unit so the composition holds. */
-@media (max-width: 480px) {
+/* Mobile and tablet (EDITS.md batch 3): the floating cards used to sit on
+   top of the phone mockup. Below the desktop breakpoint they now frame it
+   instead: "I know" and the streak in a row above the phone, the new
+   chapter card and a smaller Oracle in a row below it. Desktop is unchanged. */
+@media (max-width: 959px) {
   .lp-hero {
     padding-top: 96px;
   }
 
   .lp-hero-stage {
-    height: 470px;
-  }
-
-  .lp-stage-layers {
-    transform: scale(0.86);
-    transform-origin: center top;
-  }
-
-  .lp-float-chapter {
-    left: -14px;
-  }
-
-  .lp-float-streak {
-    right: -12px;
+    height: 736px;
   }
 
   .lp-orbit-2 {
+    display: none;
+  }
+
+  .lp-orbit-1 {
+    top: 332px;
+  }
+
+  .lp-float-know {
+    top: 0;
+    left: 0;
+    padding: 10px 12px;
+    font-size: 0.74rem;
+  }
+
+  .lp-float-streak {
+    top: 0;
+    right: 0;
+    padding: 10px 12px;
+  }
+
+  .lp-phone {
+    top: 72px;
+    margin-top: 0;
+    rotate: -2deg;
+  }
+
+  .lp-float-chapter {
+    top: 612px;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    max-width: calc(100% - 108px);
+  }
+
+  .lp-hero-oracle {
+    top: 600px;
+    right: 0;
+    bottom: auto;
+  }
+
+  .lp-hero-oracle .oracle-wrap {
+    --oracle-size: 100px !important;
+  }
+}
+
+@media (max-width: 374px) {
+  .lp-float-know-ring svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .lp-float-streak span {
     display: none;
   }
 }
@@ -2042,7 +2084,7 @@
 .lp-footer {
   position: relative;
   overflow: hidden;
-  padding: 24px 0 var(--space-6);
+  padding: 64px 0 var(--space-6);
   background: color-mix(in oklab, var(--accent) 30%, var(--background));
   border-top: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
 }
@@ -2126,10 +2168,12 @@
   }
 }
 
-/* Oversized wordmark resting gently on top of the footer, faded out toward
-   the info below so it reads as atmosphere, not a heading. */
+/* Oversized wordmark at the foot of the closing section (EDITS.md batch 3:
+   it lives here, not inside .lp-footer). Minimal: faint gradient text that
+   fades out downward into the footer, atmosphere rather than a heading. */
 .lp-footer-wordmark {
-  margin: 0 0 var(--space-12);
+  position: relative;
+  margin: var(--space-16) 0 calc(var(--space-12) * -1);
   font-family: var(--font-display);
   font-weight: 300;
   font-size: 22vw;
