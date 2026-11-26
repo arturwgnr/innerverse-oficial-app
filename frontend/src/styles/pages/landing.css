@@ -2042,7 +2042,7 @@
 .lp-footer {
   position: relative;
   overflow: hidden;
-  padding: 72px 0 0;
+  padding: 24px 0 var(--space-6);
   background: color-mix(in oklab, var(--accent) 30%, var(--background));
   border-top: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
 }
@@ -2097,7 +2097,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-4);
-  margin-top: var(--space-12);
+  margin-top: var(--space-10);
   padding-top: var(--space-6);
   border-top: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
 }
@@ -2126,9 +2126,10 @@
   }
 }
 
-/* Oversized wordmark bleeding off the bottom edge. */
+/* Oversized wordmark resting gently on top of the footer, faded out toward
+   the info below so it reads as atmosphere, not a heading. */
 .lp-footer-wordmark {
-  margin: var(--space-6) 0 0;
+  margin: 0 0 var(--space-12);
   font-family: var(--font-display);
   font-weight: 300;
   font-size: 22vw;
@@ -2137,11 +2138,10 @@
   text-align: center;
   white-space: nowrap;
   user-select: none;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--violet) 45%, transparent), transparent 85%);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--violet) 26%, transparent), transparent 92%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  translate: 0 18%;
 }
 
 @media (min-width: 720px) {

@@ -729,6 +729,11 @@ export function Landing() {
 
       {/* FOOTER */}
       <footer className="lp-footer">
+        {/* Oversized wordmark sits on top, the info footer is the last thing
+            on the page. */}
+        <p className="lp-footer-wordmark" aria-hidden="true">
+          {t.common.appName}
+        </p>
         <div className="lp-container lp-footer-grid">
           <div className="lp-footer-brand">
             <BrandMark size={34} name={t.common.appName} />
@@ -759,9 +764,6 @@ export function Landing() {
             </svg>
           </a>
         </div>
-        <p className="lp-footer-wordmark" aria-hidden="true">
-          {t.common.appName}
-        </p>
       </footer>
     </div>
   );
