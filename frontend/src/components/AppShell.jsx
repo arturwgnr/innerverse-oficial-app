@@ -8,6 +8,7 @@ import { api } from "../lib/api.js";
 import { flushEntryQueue } from "../lib/entryQueue.js";
 import { pickLine } from "../lib/toastCopy.js";
 import { NotificationsBell } from "./NotificationsBell.jsx";
+import { AnalysisWatchProvider, useAnalysisWatch } from "../context/AnalysisWatchContext.jsx";
 
 // Reduced to four bottom nav items plus a center "add" shortcut (EDITS.md
 // round 2 #1, Hick's Law: fewer choices in the spot used most often).
@@ -104,7 +105,9 @@ function SignOutIcon() {
 export function AppShell() {
   return (
     <MomentProvider>
-      <AppShellInner />
+      <AnalysisWatchProvider>
+        <AppShellInner />
+      </AnalysisWatchProvider>
     </MomentProvider>
   );
 }
@@ -116,6 +119,9 @@ function AppShellInner() {
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Finished analysis waiting to be read (EDITS.md batch 2), dot on the
+  // Analysis nav item until the user actually opens that screen.
+  const { hasUnseen: analysisUnseen } = useAnalysisWatch();
   // Sidebar "chapter being written" glow (UPDATES.md round 7 adicional,
   // revised): lights up once a chapter is actually ready for the user to
   // reveal (canReveal, the same threshold that shows the reveal button on
@@ -233,10 +239,18 @@ function AppShellInner() {
           <ul className="bottom-nav-list">
             {NAV_ITEMS.slice(0, 2).map((item) => {
               const active = location.pathname === item.to;
+              const showDot = item.key === "analysis" && analysisUnseen && !active;
               return (
                 <li key={item.to} className="bottom-nav-item">
-                  <NavLink to={item.to} className={active ? "active" : ""}>
-                    <span className="bottom-nav-glyph">{item.glyph}</span>
+                  <NavLink
+                    to={item.to}
+                    className={active ? "active" : ""}
+                    aria-label={showDot ? `${t.nav[item.key]}, ${t.nav.analysisReady}` : undefined}
+                  >
+                    <span className="bottom-nav-glyph">
+                      {item.glyph}
+                      {showDot && <span className="bottom-nav-dot" aria-hidden="true" />}
+                    </span>
                     {t.nav[item.key]}
                   </NavLink>
                 </li>

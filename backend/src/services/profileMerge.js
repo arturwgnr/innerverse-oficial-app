@@ -1,5 +1,5 @@
 import { callLLMJson } from "./llm.js";
-import { getLanguageInstruction } from "../lib/language.js";
+import { getLanguageInstruction, resolveEntryLanguage } from "../lib/language.js";
 
 const MERGE_SYSTEM_PROMPT = `You maintain a living profile for a journaling app called Innerverse.
 The profile is a compact JSON object (never longer than roughly 2500 tokens) describing
@@ -26,7 +26,7 @@ export async function mergeProfile({ currentProfile, evidence, evidenceType }) {
   // correction/onboarding evidence has none, so the instruction is only
   // added when there's an actual signal to follow.
   const system = evidence?.language
-    ? `${MERGE_SYSTEM_PROMPT}\n\n${getLanguageInstruction(evidence.language)}`
+    ? `${MERGE_SYSTEM_PROMPT}\n\n${getLanguageInstruction(resolveEntryLanguage(evidence))}`
     : MERGE_SYSTEM_PROMPT;
 
   // No responseSchema on purpose: the profile is deliberately open ended

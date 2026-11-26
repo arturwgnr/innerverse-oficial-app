@@ -1,1344 +1,2190 @@
-/* Landing page, ported from /references/landing (the marketing build), one
-   generous, roughly-100dvh-tall section per topic. Scroll-snap removed
-   (UPDATES.md "remover rolagem fixa"): it was fighting normal wheel/
-   trackpad momentum and reading as stuck, scrolling is now completely free,
-   sections just keep their generous height for breathing room. */
+/* Landing page, rebuilt for EDITS.md batch 2 ("still too basic and plain,
+   it needs to feel like a large, premium app"). Light only, cosmos seen in
+   daylight (tokens.css). Motion rules (emil-design-eng): custom ease-out
+   curves for everything entering, transform/opacity only, hover effects
+   gated to fine pointers, nothing decorative runs under reduced motion.
+   Mobile first: tuned at 375/390/430, iPad, then desktop. */
+
+/* ---------- Shell ---------- */
 
 .landing {
   overflow-y: auto;
   overflow-x: hidden;
   height: 100dvh;
-  /* Smooth-scrolls anchor jumps within this element specifically (nav
-     links, the brand link, the footer's "back to top"): .landing scrolls
-     itself, not the window, so the global `html { scroll-behavior: smooth }`
-     in base.css never applied here on its own. */
   scroll-behavior: smooth;
   background: var(--background);
+  /* Snaps softly to each section's top on desktop only, a phone keeps free
+     scrolling since several sections are taller than its viewport. */
+  --lp-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.landing-section {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  position: relative;
-  padding: var(--space-16) 0;
+.lp-container {
+  width: min(1180px, 90vw);
+  margin: 0 auto;
 }
 
-/* Mobile reorganization (UPDATES.md round 7: "repensar o layout de cada
-   seção especificamente pro mobile, não só ajustar breakpoints"). Forcing
-   every section to a full 100dvh minimum made sense on a wide desktop
-   screen with generous horizontal room to spare, on a narrow phone
-   portrait it just left the shorter, text-only sections (why-it-works,
-   closing) with a lot of dead vertical space above and below their actual
-   content. Sections now size to their own content on mobile, the hero
-   is the deliberate exception, kept full height since its own content
-   (title, body, CTA row, visual) already runs close to that height anyway
-   and it is the one section that should still feel like a real "arrival". */
-@media (max-width: 640px) {
-  .landing-section:not(.hero-section) {
-    min-height: auto;
-    padding: var(--space-12) 0;
-  }
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.26em;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--primary) 70%, var(--muted-foreground));
+  margin: 0 0 var(--space-4);
 }
 
-/* Scroll reveal, matches /references/landing's Reveal component */
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(28px);
+  filter: blur(6px);
   transition:
-    opacity 0.7s var(--ease-out),
-    transform 0.7s var(--ease-out);
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out),
+    filter 0.9s var(--ease-out);
 }
 
 .reveal.in-view {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
+  filter: none;
 }
 
-/* Fixed nav, not its own section. Inline and transparent over the hero's
-   nebula wash (references/landing_premium/inner-landing.png) while parked
-   there. Past that, .landing-nav-scrolled (toggled in Landing.jsx off
-   .landing's own scroll position, this container scrolls itself, not the
-   window) brings in a real glass surface so it reads as a bar sitting above
-   the content instead of nothing, and page text stops colliding with the
-   nav links once scrolled (EDITS.md round 2 #2). Edge-to-edge full width
-   always, not a floating pill (EDITS.md round 3, an earlier pass had it
-   shrink into a rounded pill on scroll, explicitly asked to be square and
-   full width instead): the outer bar spans the whole viewport, an inner
-   .container keeps the actual links/logo/CTA row centred and readable. */
-.landing-nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 30;
-  transition: box-shadow 0.25s var(--ease-out);
-}
-
-.landing-nav-inner {
-  display: flex;
+/* Brand mark, shared with Login (components/BrandMark.jsx). */
+.brand-mark {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
-  padding: var(--space-6) 0;
+  gap: 10px;
 }
 
-.landing-nav-scrolled .landing-nav-inner {
-  padding: var(--space-3) 0;
+.brand-mark-logo {
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px oklch(0.44 0.12 292 / 0.25));
+  transition: transform 0.5s var(--ease-out);
 }
 
-/* .glass (grain.css) sets its own rounded corners, overridden here: this bar
-   stays square, full width, never a pill. */
-.landing-nav-scrolled {
-  border-radius: 0;
+.brand-mark-name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: var(--tracking-tight);
+  color: var(--foreground);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover > .brand-mark .brand-mark-logo,
+  .brand-mark:hover .brand-mark-logo {
+    transform: rotate(45deg);
+  }
 }
 
 .landing-nav-brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  letter-spacing: var(--tracking-tight);
-  color: var(--foreground);
   text-decoration: none;
-}
-
-.landing-nav-logo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-full);
-  background: color-mix(in oklab, var(--violet) 26%, var(--surface));
-  color: var(--primary);
-  font-size: 0.95rem;
-}
-
-.landing-nav-links {
-  display: none;
-  align-items: center;
-  gap: var(--space-7);
-}
-
-.landing-nav-links a {
-  position: relative;
-  font-size: 0.9rem;
-  color: var(--foreground);
-  text-decoration: none;
-  opacity: 0.75;
-  transition: opacity 0.15s ease;
-}
-
-.landing-nav-links a:hover {
-  opacity: 1;
-}
-
-/* Active-section indicator (UPDATES.md round 6 #2's visual pass): grows in
-   under whichever link matches the section currently in view (see
-   Landing.jsx's IntersectionObserver), a scaleX transform rather than a
-   width/left animation so it stays on the GPU-cheap transform/opacity path. */
-.landing-nav-links a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -6px;
-  height: 2px;
-  border-radius: var(--radius-full);
-  background: var(--primary);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s var(--ease-out);
-}
-
-.landing-nav-links a.active {
-  opacity: 1;
-}
-
-.landing-nav-links a.active::after {
-  transform: scaleX(1);
-}
-
-.landing-nav-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.landing-nav-cta {
-  padding: var(--space-2) var(--space-5);
-  font-size: 0.85rem;
-}
-
-@media (min-width: 780px) {
-  .landing-nav-links {
-    display: flex;
-  }
-}
-
-/* Below 780px the nav links are already hidden, but the logo and CTA alone
-   still don't fit a narrow phone screen at their normal size. Bug fix: this
-   flex-wrap safety net was being applied to `.landing-nav` (the outer
-   position:fixed bar, not a flex container at all) instead of
-   `.landing-nav-inner` (the actual `display:flex` row), so it silently did
-   nothing, the CTA overflowed past the viewport edge uncontained, and that
-   overflow was blowing out the effective page width sitewide, every other
-   `vw`-based measurement on the page (the `.container` max-width included)
-   was computing against that inflated width instead of the real ~390px
-   screen, which is what made body copy read as clipped/cut off too. */
-@media (max-width: 560px) {
-  .landing-nav-inner {
-    flex-wrap: wrap;
-    row-gap: var(--space-3);
-    gap: var(--space-2);
-    padding: var(--space-4) 0;
-  }
-
-  .landing-nav-brand {
-    font-size: 1rem;
-  }
-
-  .landing-nav-actions {
-    margin-left: auto;
-  }
-
-  .landing-nav-cta {
-    padding: var(--space-2) var(--space-4);
-    font-size: 0.78rem;
-  }
-}
-
-.eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.28em;
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--muted-foreground);
-  margin: 0;
-}
-
-/* Pill-shaped variant with a small leading dot, matches the reference's
-   bordered hero badge rather than the plain eyebrow label used everywhere
-   else on the page. */
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-full);
-  letter-spacing: 0.14em;
-  background: color-mix(in oklab, var(--surface) 70%, transparent);
-}
-
-.hero-eyebrow-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: var(--radius-full);
-  background: var(--primary);
-  flex-shrink: 0;
-}
-
-/* Hero */
-.hero-grid {
-  display: grid;
-  gap: var(--space-10);
-  align-items: center;
-  /* Clears the fixed nav (~82px tall) on short viewports where the section's
-     own vertical centering would otherwise sit hero content behind it. */
-  margin-top: var(--space-12);
-}
-
-@media (max-width: 640px) {
-  .hero-grid {
-    /* The fixed nav wraps to two rows on narrow phones (see .landing-nav's
-       own max-width:560px rule), taller than the desktop bar, this clears
-       it without the large desktop gap on top of that. */
-    margin-top: var(--space-8);
-    gap: var(--space-8);
-  }
-}
-
-.hero-title {
-  margin-top: var(--space-5);
-  max-width: 15ch;
-  font-size: clamp(2.6rem, 5.4vw, 4rem);
-  line-height: 1.08;
-}
-
-.hero-body {
-  max-width: 42ch;
-  margin-top: var(--space-6);
-  font-size: 0.95rem;
-}
-
-.hero-cta-row {
-  margin-top: var(--space-8);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.hero-cta-buttons {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  flex-wrap: wrap;
-}
-
-.hero-secondary-cta {
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  transition: opacity 0.15s ease;
-}
-
-.hero-secondary-cta:hover {
-  opacity: 0.75;
-}
-
-.hero-secondary-cta-arrow {
-  display: inline-block;
-  transition: transform 0.2s var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hero-secondary-cta:hover .hero-secondary-cta-arrow {
-    transform: translateX(4px);
-  }
-}
-
-/* Single caption line, badges joined with a middle dot in the JSX rather
-   than separate list items (matches the reference's one-line credibility
-   strip under the CTA row). */
-.hero-caption {
-  margin: var(--space-6) 0 0;
-  font-size: 0.75rem;
-  color: var(--muted-foreground);
-}
-
-/* Framed preview card + floating "Today" bubble + Oracle, standing in for a
-   real product screenshot (references/landing_premium/inner-landing.png).
-   Built from the same CSS nebula technique as the rest of the page (JOURNAL.md
-   sec. 10), just tuned more vivid so it reads as a distinct "screenshot"
-   against the page's own much softer daylight background. */
-.hero-visual-wrap {
-  display: flex;
-  justify-content: center;
-}
-
-.hero-visual {
-  position: relative;
-  width: min(420px, 82vw);
-  /* Mouse-tracking tilt (UPDATES.md round 6 #2's "more interactive/
-     immersive" ask, set via Landing.jsx's onMouseMove/onMouseLeave), a
-     decorative touch, not a functional control, so a plain smoothing
-     transition on the frame below is enough, no spring library needed. */
-  --tilt-x: 0deg;
-  --tilt-y: 0deg;
-  perspective: 900px;
-}
-
-.hero-visual-frame {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--radius-2xl);
-  background: var(--popover);
-  border: 10px solid var(--popover);
-  box-shadow: var(--shadow-lift);
-  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-  transition: transform 0.3s var(--ease-out);
-  /* UPDATES.md (mobile Safari round): WebKit has a long-standing bug where
-     overflow:hidden + border-radius fails to clip a child that has its own
-     filter:blur() (::before below, the animated nebula wash) once this
-     element also carries a transform, the corner reads as a sharp square
-     where the blurred rectangle bleeds past the curve instead of a smooth
-     radius. Forcing the mask compositing path is the standard workaround,
-     Chromium/Firefox already clip correctly and just ignore this. */
-  -webkit-mask-image: -webkit-radial-gradient(white, black);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-visual-frame {
-    transform: none !important;
-    transition: none;
-  }
-}
-
-.hero-visual-frame::before {
-  content: "";
-  position: absolute;
-  inset: -20%;
-  z-index: -1;
-  /* Toned down a notch (EDITS.md round 5: landing page colour intensity too
-     strong/heavy-handed overall). 55% mix + saturate(1.35) read as crude
-     rather than premium, especially stacked on the hero section's own
-     nebula wash behind it. Drift sped up in the same pass to lean on
-     motion, not raw colour strength, to carry the page's energy. */
-  background-image:
-    radial-gradient(
-      55% 45% at 18% 18%,
-      color-mix(in oklab, var(--gold) 38%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      60% 50% at 82% 28%,
-      color-mix(in oklab, var(--rose) 38%, transparent),
-      transparent 72%
-    ),
-    radial-gradient(
-      65% 55% at 62% 88%,
-      color-mix(in oklab, var(--violet) 38%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      55% 45% at 12% 85%,
-      color-mix(in oklab, var(--teal) 38%, transparent),
-      transparent 68%
-    );
-  filter: blur(30px) saturate(1.1);
-  animation: nebula-drift 26s ease-in-out infinite alternate;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-visual-frame::before {
-    animation: none;
-  }
-}
-
-/* Widened again (UPDATES.md round 6 #2, was 260px). Back at its original
-   top-right spot (round 6 #2 had moved it down to dodge the mascot when
-   that briefly lived in this same corner, the mascot is back at bottom-left
-   now, see .hero-visual-oracle, so there's nothing to dodge). */
-.hero-visual-bubble {
-  position: absolute;
-  top: 6%;
-  right: -6%;
-  z-index: 2;
-  max-width: 320px;
-  padding: var(--space-4) var(--space-5);
-}
-
-.hero-visual-bubble-label {
-  margin: 0;
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  /* The day-word (Today/Yesterday/Tomorrow) gets its own accent colour,
-     set apart from the quote under it rather than reading as one grey
-     block (EDITS.md round 3). */
-  color: var(--primary);
-  opacity: 1;
-  transition: opacity 300ms var(--ease-out);
-
-  @starting-style {
-    opacity: 0;
-  }
-}
-
-.hero-visual-bubble-quote {
-  margin: var(--space-2) 0 0;
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  line-height: 1.35;
-  color: var(--foreground);
-  opacity: 1;
-  transition: opacity 300ms var(--ease-out);
-
-  @starting-style {
-    opacity: 0;
-  }
-}
-
-/* Bottom-left corner, upright, no tilt (follow-up fix: an earlier
-   enlarge-and-move-to-top-right-with-a-tilt treatment read as leaning/off,
-   reverted to straight). Static now (UPDATES.md "Seção 1": the hover-scale
-   this used to have on .hero-visual-wrap:hover is removed below, only the
-   frame's own mouse-tilt stays interactive, see .hero-visual-frame above). */
-.hero-visual-oracle {
-  position: absolute;
-  left: -8%;
-  right: auto;
-  top: auto;
-  bottom: -8%;
-  z-index: 2;
-}
-
-/* Responsive gap fix (UPDATES.md "Seção 1", mobile bug): .hero-grid drops to
-   a single column below 860px (see the min-width:860px rule further down),
-   but the mascot/bubble only ever shrank below 480px, leaving everything
-   between those two widths with a narrow single-column card still carrying
-   full desktop-size decorations hanging off it, badly overlapping/
-   overflowing. Two tiers now: a moderate shrink for the whole single-column
-   range, a further one for actual phone widths. */
-@media (max-width: 859px) {
-  .hero-visual-bubble {
-    top: 4%;
-    right: -2%;
-    max-width: 240px;
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .hero-visual-oracle {
-    left: -4%;
-    bottom: -5%;
-    /* UPDATES.md (mobile Safari round): bumped up a notch from 130px, the
-       mascot was reading a little small/lost at this breakpoint. */
-    --oracle-size: 145px !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .hero-visual-bubble {
-    right: -3%;
-    max-width: 200px;
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .hero-visual-oracle {
-    left: -3%;
-    bottom: -4%;
-    /* Same subtle bump as the tier above, up from 105px. */
-    --oracle-size: 120px !important;
-  }
-}
-
-@media (min-width: 860px) {
-  .hero-grid {
-    grid-template-columns: 1.1fr 0.9fr;
-  }
-}
-
-/* Toned down a notch from the shared .nebula::before default (EDITS.md
-   round 5: landing page colour intensity too strong/heavy-handed overall,
-   lean more into animation instead). Same mix percentages as the
-   dashboard's own scoped-down .app-shell.nebula::before, beats the shared
-   rule on specificity regardless of import order. Drift sped up rather than
-   left at the shared 42s, so the softer wash still reads as alive. */
-/* Rebalanced (UPDATES.md "Repaginação de paleta"), same spirit as the shared
-   .nebula::before: a real cut from the old 40-48% mix, landing sections can
-   still afford a bit more presence than the daily app-shell screens since
-   they're a one-time impression, not something stared at all day. */
-.hero-section.nebula::before,
-.oracle-section.nebula::before {
-  background-image: radial-gradient(60% 42% at 18% 8%, color-mix(in oklab, var(--tone-1) 28%, transparent), transparent 70%),
-    radial-gradient(55% 40% at 88% 14%, color-mix(in oklab, var(--tone-3) 32%, transparent), transparent 72%),
-    radial-gradient(60% 45% at 78% 82%, color-mix(in oklab, var(--tone-2) 32%, transparent), transparent 74%),
-    radial-gradient(50% 38% at 12% 88%, color-mix(in oklab, var(--tone-1) 26%, transparent), transparent 68%);
-  animation-duration: 30s;
-}
-
-/* Why journaling works, plain background, no nebula (matches reference) */
-.why-content {
-  max-width: 720px;
-  text-align: center;
-  margin: 0 auto;
-}
-
-.why-content h2 {
-  margin-top: var(--space-5);
-  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
-  line-height: 1.15;
-}
-
-.why-accent {
-  margin: var(--space-3) 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
-}
-
-.why-content .lede {
-  margin-top: var(--space-7);
-  font-size: 1.05rem;
   color: var(--foreground);
 }
 
-/* Breaks out of .why-content's narrower 720px prose column: three cards
-   read cramped at that width, the rest of the section (eyebrow, headline,
-   lede) stays centered and narrow on purpose for readability. */
-.why-features {
-  margin-top: var(--space-10);
-  width: min(960px, 92vw);
-  margin-left: 50%;
-  transform: translateX(-50%);
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: 1fr;
-  text-align: left;
-}
+/* ---------- Nav ---------- */
 
-@media (min-width: 720px) {
-  .why-features {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* More modern/interactive hover (user follow-up): each card gets its own
-   accent (gold/rose/violet, matching the hero frame's own palette) instead
-   of all three sharing --tone-1, a gradient wash sweeps in behind the card
-   on hover (same technique as .moment-preview-card below), and the icon
-   gets its own bouncy pop instead of just riding the card's flat lift. */
-.why-feature-card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: var(--space-6);
-  transition:
-    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.3s ease,
-    border-color 0.3s ease;
-}
-
-.why-feature-card:nth-child(1) {
-  --feature-accent: var(--gold);
-}
-.why-feature-card:nth-child(2) {
-  --feature-accent: var(--rose);
-}
-.why-feature-card:nth-child(3) {
-  --feature-accent: var(--violet);
-}
-
-/* Full-card gradient fill on hover (user follow-up: the old corner glow was
-   too shy), a two-stop diagonal gradient from the card's own accent into a
-   deeper mix of that accent with --primary, so it reads as one deliberate
-   modern gradient rather than a flat color swap. Icon/title/body all flip
-   to white below for contrast against it. */
-.why-feature-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0;
-  background-image: linear-gradient(
-    135deg,
-    var(--feature-accent, var(--tone-1)) 0%,
-    color-mix(in oklab, var(--feature-accent, var(--tone-1)) 55%, var(--primary)) 100%
-  );
-  transition: opacity 0.35s ease;
-}
-
-.why-feature-card:hover::before {
-  opacity: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .why-feature-card:hover::before {
-    animation: nebula-drift 8s ease-in-out infinite alternate;
-  }
-}
-
-.why-feature-card:hover {
-  box-shadow: 0 20px 44px -12px color-mix(in oklab, var(--feature-accent, var(--tone-1)) 55%, transparent);
-  border-color: transparent;
-}
-
-.why-feature-card:hover h3,
-.why-feature-card:hover p {
-  color: white;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .why-feature-card:hover {
-    transform: translateY(-6px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .why-feature-card::before {
-    animation: none !important;
-  }
-}
-
-.why-feature-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--radius-full);
-  background: color-mix(in oklab, var(--feature-accent, var(--tone-1)) 22%, var(--surface));
-  font-size: 1.1rem;
-  color: var(--foreground);
-  transition:
-    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-    background 0.3s ease,
-    color 0.3s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .why-feature-card:hover .why-feature-icon {
-    transform: scale(1.15) rotate(-8deg);
-    background: color-mix(in oklab, white 30%, transparent);
-    color: white;
-  }
-}
-
-.why-feature-card h3 {
-  margin: var(--space-4) 0 0;
-  font-size: 1.05rem;
-  transition: color 0.3s ease;
-}
-
-.why-feature-card p {
-  margin: var(--space-2) 0 0;
-  font-size: 0.85rem;
-  transition: color 0.3s ease;
-}
-
-/* Four moments */
-.moments-title {
-  margin-top: var(--space-4);
-  max-width: 34ch;
-  font-size: clamp(1.7rem, 3vw, 2.3rem);
-  line-height: 1.15;
-  font-family: var(--font-ui);
-  font-weight: 400;
-}
-
-/* Mobile reorganization (UPDATES.md round 7): a 2x2 grid even at phone
-   widths, not a single column that turns four short cards (a window, a
-   label, one line of tagline) into a long, thin scroll. Each moment already
-   reads fine at half-width, "the day's four moments" also just reads more
-   like a real grid this way instead of a list. */
-.moments-grid {
-  margin-top: var(--space-10);
-  display: grid;
-  gap: var(--space-3);
-  grid-template-columns: repeat(2, 1fr);
-}
-
-@media (min-width: 640px) {
-  .moments-grid {
-    gap: var(--space-4);
-  }
-}
-
-@media (min-width: 1024px) {
-  .moments-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-/* Neutral at rest, a moment-specific wash only appears on hover (UPDATES.md
-   round 3 #6.1): morning reads like dawn breaking on the card (warm gold/rose
-   sweeping up from one corner), afternoon like open daytime (brighter, more
-   evenly lit), night like nightfall settling in (deeper violet, dimmer),
-   decompress like the cosmos/mascot theme (the richest, most saturated of
-   the four, since it's the "no structure, just the Oracle" moment). Reuses
-   each moment's own --tone-1/2/3 (tokens.css [data-moment]) already set via
-   this card's data-moment attribute, so "morning" here is the same warm gold
-   as everywhere else morning shows up in the app, not a bespoke one-off. */
-/* Now a <button> (UPDATES.md "Seção 3": tap to explore), not a static div,
-   so the same colorful reveal below responds to a tap on touch devices too,
-   not only a mouse hover. Button-reset properties layered on top of the
-   existing card look so it reads identically to the old div. */
-.moment-preview-card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  width: 100%;
-  padding: var(--space-5);
-  height: 100%;
-  font: inherit;
-  text-align: left;
-  color: inherit;
-  cursor: pointer;
-  transition:
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
-}
-
-.moment-preview-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0;
-  background-image:
-    radial-gradient(
-      75% 65% at 12% -10%,
-      color-mix(in oklab, var(--tone-1) 55%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      65% 55% at 105% 105%,
-      color-mix(in oklab, var(--tone-2) 45%, transparent),
-      transparent 72%
-    );
-  transition: opacity 0.4s ease;
-}
-
-.moment-preview-card[data-moment="decompress"]::before {
-  background-image:
-    radial-gradient(
-      75% 65% at 12% -10%,
-      color-mix(in oklab, var(--tone-1) 68%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      70% 60% at 105% 105%,
-      color-mix(in oklab, var(--tone-2) 60%, transparent),
-      transparent 72%
-    ),
-    radial-gradient(
-      50% 45% at 50% 50%,
-      color-mix(in oklab, var(--tone-3) 40%, transparent),
-      transparent 75%
-    );
-}
-
-.moment-preview-card:hover,
-.moment-preview-card.active {
-  box-shadow: var(--shadow-lift);
-  border-color: color-mix(in oklab, var(--tone-1) 45%, var(--surface-border));
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .moment-preview-card:hover {
-    transform: translateY(-4px);
-  }
-}
-
-.moment-preview-card.active {
-  transform: translateY(-2px);
-}
-
-.moment-preview-card:hover::before,
-.moment-preview-card.active::before {
-  opacity: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  /* Alive, not just a colour fade (EDITS.md round 2 #2): the wash drifts
-     slowly while hovered, same nebula-drift keyframe (nebula.css) the rest
-     of the app's ambient backgrounds already use. */
-  .moment-preview-card:hover::before {
-    animation: nebula-drift 8s ease-in-out infinite alternate;
-  }
-}
-
-.moment-preview-card.active::before {
-  animation: nebula-drift 8s ease-in-out infinite alternate;
-}
-
-.moment-preview-card:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-/* Night gets actual stars, not just a darker wash (EDITS.md round 2 #2's
-   explicit call-out). A second layer so the twinkle animation can run
-   independently of the tone wash's own drift. */
-.moment-preview-card[data-moment="night"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0;
-  background-image:
-    radial-gradient(1.5px 1.5px at 20% 30%, white, transparent),
-    radial-gradient(1.5px 1.5px at 65% 15%, white, transparent),
-    radial-gradient(1px 1px at 80% 55%, white, transparent),
-    radial-gradient(1.5px 1.5px at 40% 75%, white, transparent),
-    radial-gradient(1px 1px at 90% 85%, white, transparent),
-    radial-gradient(1px 1px at 12% 88%, white, transparent);
-  transition: opacity 0.4s ease;
-}
-
-.moment-preview-card[data-moment="night"]:hover::after,
-.moment-preview-card[data-moment="night"].active::after {
-  opacity: 0.85;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .moment-preview-card[data-moment="night"]:hover::after {
-    animation: star-twinkle 2.2s ease-in-out infinite alternate;
-  }
-}
-
-.moment-preview-card[data-moment="night"].active::after {
-  animation: star-twinkle 2.2s ease-in-out infinite alternate;
-}
-
-@keyframes star-twinkle {
-  0%,
-  100% {
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 0.95;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .moment-preview-card::before,
-  .moment-preview-card::after {
-    transition: none;
-    animation: none !important;
-  }
-}
-
-.moment-preview-window {
-  font-size: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.24em;
-  color: var(--muted-foreground);
-  margin: 0;
-}
-
-.moment-preview-card h3 {
-  margin: var(--space-3) 0 0;
-  font-size: 1.15rem;
-}
-
-.moment-preview-card p:last-child {
-  margin: var(--space-2) 0 0;
-  font-size: 0.8rem;
-}
-
-@media (max-width: 640px) {
-  .moment-preview-card {
-    padding: var(--space-4);
-  }
-
-  .moment-preview-card h3 {
-    font-size: 1rem;
-  }
-
-  .moment-preview-card p:last-child {
-    font-size: 0.75rem;
-  }
-}
-
-/* The six mood colors get their only landing page appearance here, reusing
-   the same .mood-legend/.legend-item/.legend-dot markup as the Calendar
-   page (styles/pages/app-pages.css) so a visitor already recognizes it once
-   they sign up, instead of learning a second, landing-only mood swatch. */
-.moments-mood-legend-wrap {
-  margin-top: var(--space-10);
-  text-align: center;
-}
-
-.moments-mood-legend-label {
-  margin: 0 0 var(--space-3);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--muted-foreground);
-}
-
-.moments-mood-legend-wrap .mood-legend {
-  justify-content: center;
-}
-
-/* Oracle section, redesigned (UPDATES.md round 7: the old framed nebula/
-   grain "stage" square next to a separate glass card read as busy and
-   crude, two disconnected pieces doing their own thing instead of one
-   composition). The mascot now floats straight on the section's own
-   backdrop, no boxed stage, closer to the quote it's "speaking", with a
-   cursor-tracking glow and a tap pulse as the actual interactivity, layered
-   on top of the Oracle component's own idle float (kept, not replaced). */
-.oracle-companion {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-8);
-  text-align: center;
-}
-
-.oracle-companion-mascot-wrap {
-  display: flex;
-  justify-content: center;
-}
-
-.oracle-companion-mascot {
-  --mx: 50%;
-  --my: 50%;
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  cursor: pointer;
-}
-
-/* The cursor-tracking glow (UPDATES.md round 7's interactivity ask): a soft
-   light that follows the pointer under the mascot, --mx/--my set in
-   Landing.jsx's onMouseMove. Static center position (no glow movement) on
-   touch devices, which never fire mousemove, so nothing looks stuck. */
-.oracle-companion-mascot::before {
-  content: "";
-  position: absolute;
-  inset: -35%;
-  z-index: -1;
-  background: radial-gradient(
-    45% 45% at var(--mx) var(--my),
-    color-mix(in oklab, var(--violet) 50%, transparent),
-    transparent 70%
-  );
-  filter: blur(24px);
-}
-
-/* Tap response: a quick expanding ring, added/removed as a class in
-   Landing.jsx rather than a CSS-only :active state, so it plays once per
-   tap instead of only lasting as long as the pointer is held down. */
-.oracle-companion-mascot::after {
-  content: "";
-  position: absolute;
-  inset: 8%;
-  z-index: -1;
-  border-radius: 50%;
-  border: 2px solid color-mix(in oklab, var(--violet) 55%, transparent);
-  opacity: 0;
-}
-
-.oracle-companion-mascot.pulse::after {
-  animation: oracle-companion-pulse 0.6s var(--ease-out);
-}
-
-@keyframes oracle-companion-pulse {
-  from {
-    opacity: 0.9;
-    transform: scale(0.85);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.25);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .oracle-companion-mascot.pulse::after {
-    animation: none;
-  }
-}
-
-.oracle-companion-bubble-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-/* A speech-bubble tail pointing up at the mascot (reusing the hero
-   balloon's own pointer trick), so the quote reads as the mascot's own
-   voice, one composition, instead of an unrelated card sitting beside it. */
-.oracle-companion-bubble {
-  position: relative;
-  margin-top: var(--space-5);
-  max-width: 32rem;
-  padding: var(--space-7);
-  text-align: left;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.oracle-companion-bubble::before {
-  content: "";
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  transform: translateX(-50%) rotate(45deg);
-  width: 18px;
-  height: 18px;
-  background: var(--surface);
-  border-left: 1px solid var(--surface-border);
-  border-top: 1px solid var(--surface-border);
-  border-radius: 4px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .oracle-companion-bubble:hover {
-    transform: translateY(-3px);
-  }
-}
-
-.oracle-quote p {
-  margin: 0;
-  color: var(--foreground);
-  font-size: 0.95rem;
-}
-
-.oracle-quote-sub {
-  margin-top: var(--space-4) !important;
-  font-size: 0.8rem !important;
-}
-
-@media (min-width: 860px) {
-  .oracle-companion {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    text-align: left;
-    gap: var(--space-12);
-  }
-
-  .oracle-companion-bubble-wrap {
-    align-items: flex-start;
-  }
-
-  /* Row layout points the bubble tail at the mascot's new position (to its
-     left) instead of straight up. */
-  .oracle-companion-bubble {
-    margin-top: 0;
-  }
-
-  .oracle-companion-bubble::before {
-    top: 50%;
-    left: -9px;
-    transform: translateY(-50%) rotate(45deg);
-  }
-}
-
-@media (max-width: 640px) {
-  .oracle-companion {
-    gap: var(--space-6);
-  }
-
-  .oracle-companion-oracle {
-    --oracle-size: 150px !important;
-  }
-
-  .oracle-companion-bubble {
-    padding: var(--space-5);
-  }
-}
-
-/* Closing. Title removed (UPDATES.md), the paragraph is now the section's
-   only line of text, promoted from a small supporting "lede" under a
-   headline to a real closing statement in its own right (display font,
-   larger size) so removing the title doesn't leave the section feeling
-   empty. */
-.closing-content {
-  max-width: 600px;
-  text-align: center;
-  margin: 0 auto;
-}
-
-.closing-lede {
-  margin: 0 auto var(--space-8);
-  max-width: 32ch;
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 3.2vw, 2.2rem);
-  line-height: 1.25;
-  color: var(--foreground);
-}
-
-.closing-cta-buttons {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.closing-signin {
-  font-size: 0.8rem;
-  color: var(--muted-foreground);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  transition: color 0.15s ease;
-}
-
-.closing-signin:hover {
-  color: var(--foreground);
-}
-
-/* Footer, not a 100dvh section, professional close of the page (UPDATES.md
-   footer redesign: elevated from the previous plain-text-links-on-white
-   look, content unchanged, brand/tagline/link columns/copyright/back-to-top
-   all still here). A soft tinted surface instead of flat background, a thin
-   brand-gradient accent line along the top edge, and a real divider between
-   the main grid and the copyright row instead of margin alone. */
-.landing-footer {
-  position: relative;
-  background: color-mix(in oklab, var(--violet) 4%, var(--background));
-  padding: var(--space-16) 0 var(--space-8);
-}
-
-@media (max-width: 640px) {
-  .landing-footer {
-    padding: var(--space-10) 0 var(--space-6);
-  }
-}
-
-.landing-footer-accent {
-  position: absolute;
+.lp-nav {
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--gold), var(--rose), var(--violet), var(--teal));
-  opacity: 0.7;
+  z-index: 40;
+  transition:
+    background-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    backdrop-filter 0.35s var(--ease-out);
 }
 
-.footer-grid {
+.lp-nav.scrolled,
+.lp-nav.menu-open {
+  background: color-mix(in oklab, var(--background) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--border) 80%, transparent);
+}
+
+.lp-nav-inner {
+  width: min(1180px, 92vw);
+  margin: 0 auto;
+  height: 68px;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-10);
-  padding-bottom: var(--space-10);
-  border-bottom: 1px solid var(--surface-border);
-}
-
-.footer-brand .landing-nav-brand {
-  font-size: 1.3rem;
-}
-
-.footer-brand p {
-  max-width: 280px;
-  margin-top: var(--space-4);
-  font-size: 0.9rem;
-}
-
-.footer-brand .footer-promise {
-  margin-top: var(--space-2);
-}
-
-/* Two link columns (Explore, Account) instead of one flat row (UPDATES.md
-   round 3 #6.4), reads as a real site footer rather than a single afterthought
-   line of links. */
-.footer-nav-columns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-12);
-}
-
-@media (max-width: 640px) {
-  /* The two link columns side by side even at phone width (UPDATES.md
-     round 7): the desktop gap was wide enough to force an awkward wrap on
-     narrow screens, a tighter gap keeps "Explore"/"Account" as a real
-     two-column row instead of one stacking under the other. */
-  .footer-nav-columns {
-    gap: var(--space-8);
-  }
-}
-
-.footer-links {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  font-size: 0.9rem;
-}
-
-.footer-links-heading {
-  margin: 0 0 var(--space-1);
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--muted-foreground);
-  opacity: 0.8;
-}
-
-/* Underline reveals from the left on hover instead of an instant colour
-   swap, a small deliberate craft touch matching the rest of the page's
-   hover polish (clip-path/transform driven, not a layout-affecting property). */
-.footer-links a {
-  position: relative;
-  display: inline-block;
-  width: fit-content;
-  color: var(--muted-foreground);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.footer-links a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s var(--ease-out);
-}
-
-.footer-links a:hover {
-  color: var(--foreground);
-}
-
-.footer-links a:hover::after {
-  transform: scaleX(1);
-}
-
-.footer-bottom-row {
-  margin-top: var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.footer-bottom {
-  margin: 0;
-  font-size: 0.78rem;
-  color: var(--muted-foreground);
-}
-
-.footer-promise {
-  margin: 0;
-  font-size: 0.78rem;
-  font-family: var(--font-display);
-  font-style: italic;
-  color: var(--muted-foreground);
-}
-
-/* Pill button instead of a plain underlined text link with a raw "↑"
-   glyph baked into the copy, the same real-icon treatment used everywhere
-   else in the app now applied here too. */
-.footer-top-link {
-  display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  align-self: flex-start;
-  padding: var(--space-2) var(--space-4);
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.lp-nav-links {
+  display: none;
+  gap: var(--space-1);
+  padding: 5px;
   border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
   border: 1px solid var(--surface-border);
-  background: var(--surface);
-  font-size: 0.78rem;
+}
+
+.lp-nav-links a {
+  position: relative;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  font-size: 0.88rem;
+  font-weight: 500;
   color: var(--muted-foreground);
   text-decoration: none;
   transition:
     color 0.2s ease,
-    background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s var(--ease-out);
+    background-color 0.25s var(--ease-out);
 }
 
-.footer-top-link-icon {
-  display: inline-flex;
-  transition: transform 0.2s var(--ease-out);
+.lp-nav-links a.active {
+  color: var(--primary);
+  background: var(--accent);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .footer-top-link:hover {
+  .lp-nav-links a:hover {
     color: var(--foreground);
-    background: var(--accent);
-    border-color: transparent;
-    transform: translateY(-2px);
-  }
-
-  .footer-top-link:hover .footer-top-link-icon {
-    transform: translateY(-2px);
   }
 }
 
-@media (min-width: 640px) {
-  .footer-grid {
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: space-between;
+.lp-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lp-nav-signin {
+  display: none;
+  padding: 9px 16px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--foreground);
+  border-radius: var(--radius-full);
+  transition: background-color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-nav-signin:hover {
+    background: color-mix(in oklab, var(--primary) 7%, transparent);
+  }
+}
+
+.lp-nav-cta {
+  padding: 10px 18px;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.lp-nav-burger {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--surface) 80%, transparent);
+  cursor: pointer;
+  transition: transform 0.16s var(--ease-out);
+}
+
+.lp-nav-burger:active {
+  transform: scale(0.94);
+}
+
+.lp-nav-burger span {
+  display: block;
+  width: 16px;
+  height: 1.6px;
+  border-radius: 2px;
+  background: var(--foreground);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.lp-nav.menu-open .lp-nav-burger span:first-child {
+  transform: translateY(3.8px) rotate(45deg);
+}
+
+.lp-nav.menu-open .lp-nav-burger span:last-child {
+  transform: translateY(-3.8px) rotate(-45deg);
+}
+
+.lp-nav-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lp-nav-progress span {
+  display: block;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--violet), var(--teal), var(--rose), var(--gold));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.lp-nav.scrolled .lp-nav-progress span {
+  opacity: 1;
+}
+
+/* Mobile sheet: drops down under the bar, links stagger in. */
+.lp-nav-sheet {
+  display: grid;
+  gap: var(--space-1);
+  width: min(1180px, 92vw);
+  margin: 0 auto;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-height 0.45s var(--ease-out),
+    opacity 0.3s ease,
+    padding 0.45s var(--ease-out);
+}
+
+.lp-nav.menu-open .lp-nav-sheet {
+  max-height: 420px;
+  opacity: 1;
+  padding: var(--space-2) 0 var(--space-6);
+}
+
+.lp-nav-sheet a {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: var(--tracking-tight);
+  color: var(--foreground);
+  text-decoration: none;
+  padding: 10px 2px;
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.4s var(--ease-out),
+    transform 0.4s var(--ease-out);
+  transition-delay: calc(var(--i) * 45ms);
+}
+
+.lp-nav.menu-open .lp-nav-sheet a {
+  opacity: 1;
+  transform: none;
+}
+
+@media (min-width: 560px) {
+  .lp-nav-signin {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 960px) {
+  .lp-nav-links {
+    display: flex;
   }
 
-  .footer-bottom-row {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
+  .lp-nav-burger,
+  .lp-nav-sheet {
+    display: none;
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.lp-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  padding: 104px 0 72px;
+  --px: 0;
+  --py: 0;
+}
+
+.lp-aurora {
+  position: absolute;
+  inset: -20%;
+  z-index: -3;
+  filter: blur(60px);
+}
+
+.lp-aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.lp-aurora-blob.a {
+  width: 55vmax;
+  height: 55vmax;
+  left: 2%;
+  top: -6%;
+  background: radial-gradient(circle, oklch(0.84 0.09 300 / 0.9), transparent 62%);
+  animation: lp-drift-a 26s ease-in-out infinite alternate;
+}
+
+.lp-aurora-blob.b {
+  width: 48vmax;
+  height: 48vmax;
+  right: -4%;
+  top: 4%;
+  background: radial-gradient(circle, oklch(0.88 0.07 200 / 0.85), transparent 62%);
+  animation: lp-drift-b 32s ease-in-out infinite alternate;
+}
+
+.lp-aurora-blob.c {
+  width: 44vmax;
+  height: 44vmax;
+  left: 30%;
+  bottom: -14%;
+  background: radial-gradient(circle, oklch(0.9 0.07 60 / 0.8), transparent 62%);
+  animation: lp-drift-c 29s ease-in-out infinite alternate;
+}
+
+@keyframes lp-drift-a {
+  to {
+    transform: translate3d(12%, 10%, 0) scale(1.12);
+  }
+}
+
+@keyframes lp-drift-b {
+  to {
+    transform: translate3d(-14%, 12%, 0) scale(0.92);
+  }
+}
+
+@keyframes lp-drift-c {
+  to {
+    transform: translate3d(8%, -12%, 0) scale(1.1);
+  }
+}
+
+/* Star dust: two layers of tiny dots, one gently twinkling. */
+.lp-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 22%, oklch(0.5 0.1 292 / 0.5), transparent),
+    radial-gradient(1px 1px at 28% 68%, oklch(0.5 0.1 292 / 0.4), transparent),
+    radial-gradient(1.4px 1.4px at 46% 14%, oklch(0.55 0.08 200 / 0.45), transparent),
+    radial-gradient(1px 1px at 64% 82%, oklch(0.5 0.1 292 / 0.35), transparent),
+    radial-gradient(1.3px 1.3px at 78% 30%, oklch(0.6 0.1 60 / 0.5), transparent),
+    radial-gradient(1px 1px at 90% 60%, oklch(0.5 0.1 292 / 0.4), transparent),
+    radial-gradient(1.2px 1.2px at 6% 86%, oklch(0.55 0.08 200 / 0.4), transparent),
+    radial-gradient(1px 1px at 54% 48%, oklch(0.5 0.1 292 / 0.3), transparent);
+  animation: lp-twinkle 6s ease-in-out infinite alternate;
+}
+
+@keyframes lp-twinkle {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.lp-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(520px circle at var(--sx, 70%) var(--sy, 40%), oklch(1 0 0 / 0.55), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-hero:hover .lp-spotlight {
+    opacity: 1;
+  }
+}
+
+.lp-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.45;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.3'/></svg>");
+}
+
+.lp-hero-grid {
+  display: grid;
+  gap: var(--space-12);
+  align-items: center;
+}
+
+.lp-hero-copy {
+  max-width: 620px;
+}
+
+/* Page-load choreography: one orchestrated entrance, staggered. */
+.lp-enter {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: lp-enter 1s var(--ease-out) forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes lp-enter {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--space-6);
+  padding: 7px 14px 7px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--accent-foreground);
+  background: color-mix(in oklab, var(--surface) 75%, transparent);
+  border: 1px solid color-mix(in oklab, var(--violet) 25%, var(--surface-border));
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(10px);
+}
+
+.lp-pill-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--violet);
+}
+
+.lp-pill-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--violet);
+  animation: lp-ping 2.4s var(--ease-out) infinite;
+}
+
+@keyframes lp-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  80%,
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+.lp-hero-title {
+  font-size: clamp(2.7rem, 11vw, 5.4rem);
+  line-height: 1.02;
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  margin: 0 0 var(--space-6);
+  color: var(--foreground);
+}
+
+.lp-hero-line {
+  display: block;
+}
+
+.lp-word {
+  display: inline-block;
+  margin-right: 0.22em;
+  opacity: 0;
+  transform: translateY(0.45em) rotate(2deg);
+  filter: blur(10px);
+  animation: lp-word 1.1s var(--ease-out) forwards;
+  animation-delay: calc(120ms + var(--w) * 70ms);
+}
+
+.lp-hero-line.accent .lp-word {
+  background: linear-gradient(100deg, var(--violet), var(--teal) 45%, var(--rose) 75%, var(--gold));
+  background-size: 260% 100%;
+  background-position: calc(var(--w) * 22%) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+
+@keyframes lp-word {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+.lp-hero-body {
+  font-size: clamp(1rem, 2.6vw, 1.15rem);
+  line-height: 1.65;
+  max-width: 34em;
+  margin: 0 0 var(--space-8);
+}
+
+.lp-hero-ctas,
+.lp-closing-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.lp-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 22px 15px 26px;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.lp-cta-arrow {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: oklch(1 0 0 / 0.16);
+  transition: transform 0.35s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-cta:hover .lp-cta-arrow {
+    transform: translateX(4px);
+  }
+}
+
+.lp-ghost-cta {
+  position: relative;
+  font-weight: 500;
+  font-size: 0.98rem;
+  color: var(--foreground);
+  text-decoration: none;
+  padding: 6px 0;
+}
+
+.lp-ghost-cta::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: right center;
+  transform: scaleX(0.35);
+  opacity: 0.5;
+  transition:
+    transform 0.4s var(--ease-out),
+    opacity 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-ghost-cta:hover::after {
+    transform-origin: left center;
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.lp-hero-badges {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding: 0;
+  margin: var(--space-8) 0 0;
+}
+
+.lp-hero-badges li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+
+.lp-hero-badges svg {
+  color: oklch(0.6 0.12 155);
+}
+
+/* Stage: CSS-built product mock with floating satellite cards. */
+.lp-hero-stage {
+  position: relative;
+  height: 540px;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.lp-stage-layers {
+  position: absolute;
+  inset: 0;
+}
+
+.lp-layer {
+  position: absolute;
+  translate: calc(var(--px) * var(--depth) * 1px) calc(var(--py) * var(--depth) * 1px);
+}
+
+.lp-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in oklab, var(--violet) 30%, transparent);
+  translate: -50% -50%;
+  animation: lp-spin 80s linear infinite;
+}
+
+.lp-orbit-1 {
+  width: 420px;
+  height: 420px;
+}
+
+.lp-orbit-2 {
+  width: 560px;
+  height: 560px;
+  border-color: color-mix(in oklab, var(--teal) 25%, transparent);
+  animation-duration: 120s;
+  animation-direction: reverse;
+}
+
+@keyframes lp-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.lp-phone {
+  left: 50%;
+  top: 50%;
+  width: 262px;
+  height: 520px;
+  margin: -260px 0 0 -131px;
+  padding: 9px;
+  border-radius: 46px;
+  background: linear-gradient(160deg, oklch(0.99 0.004 90), oklch(0.93 0.012 290));
+  box-shadow:
+    inset 0 0 0 1px oklch(1 0 0 / 0.8),
+    0 2px 6px oklch(0.4 0.05 292 / 0.08),
+    0 40px 80px -30px oklch(0.35 0.1 292 / 0.45),
+    0 20px 40px -24px oklch(0.6 0.1 200 / 0.35);
+  rotate: -4deg;
+}
+
+.lp-phone-screen {
+  position: relative;
+  height: 100%;
+  border-radius: 38px;
+  padding: 38px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--tone-base);
+}
+
+.lp-phone-notch {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 84px;
+  height: 22px;
+  margin-left: -42px;
+  border-radius: var(--radius-full);
+  background: oklch(0.2 0.02 285);
+}
+
+.lp-mock-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.lp-mock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent-foreground);
+  background: oklch(1 0 0 / 0.7);
+}
+
+.lp-mock-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone-1);
+}
+
+.lp-mock-avatar {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--primary-foreground);
+  background: linear-gradient(135deg, var(--violet), var(--tone-2));
+}
+
+.lp-mock-greeting {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--foreground);
+  margin: 0 0 6px;
+}
+
+.lp-mock-question {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  margin: 0 0 14px;
+}
+
+.lp-mock-input {
+  min-height: 112px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: oklch(1 0 0 / 0.78);
+  border: 1px solid oklch(1 0 0 / 0.9);
+  box-shadow: 0 8px 20px -14px oklch(0.4 0.1 292 / 0.4);
+}
+
+.lp-mock-typed {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--foreground);
+}
+
+.lp-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--primary);
+  animation: lp-caret 1s steps(1) infinite;
+}
+
+@keyframes lp-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.lp-mock-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 16px 0 8px;
+}
+
+.lp-mock-moods {
+  display: flex;
+  justify-content: space-between;
+}
+
+.lp-mock-mood {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid oklch(1 0 0 / 0.9);
+}
+
+.lp-mock-mood.picked {
+  box-shadow: 0 0 0 2px var(--primary);
+  animation: lp-pick 3.2s var(--ease-out) infinite;
+}
+
+@keyframes lp-pick {
+  0%,
+  70%,
+  100% {
+    transform: scale(1);
+  }
+  80% {
+    transform: scale(1.18);
+  }
+}
+
+.mood-1.lp-mock-mood,
+.lp-art-moods .mood-1,
+.lp-thermo-step.mood-1 {
+  background: var(--mood-1);
+}
+.mood-2.lp-mock-mood,
+.lp-art-moods .mood-2,
+.lp-thermo-step.mood-2 {
+  background: var(--mood-2);
+}
+.mood-3.lp-mock-mood,
+.lp-art-moods .mood-3,
+.lp-thermo-step.mood-3 {
+  background: var(--mood-3);
+}
+.mood-4.lp-mock-mood,
+.lp-art-moods .mood-4,
+.lp-thermo-step.mood-4 {
+  background: var(--mood-4);
+}
+.mood-5.lp-mock-mood,
+.lp-art-moods .mood-5,
+.lp-thermo-step.mood-5 {
+  background: var(--mood-5);
+}
+.mood-6.lp-mock-mood,
+.lp-art-moods .mood-6,
+.lp-thermo-step.mood-6 {
+  background: var(--mood-6);
+}
+
+.lp-mock-save {
+  align-self: flex-end;
+  margin-top: 16px;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.lp-mock-nav {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 10px 6px;
+  border-radius: 20px;
+  background: oklch(1 0 0 / 0.72);
+}
+
+.lp-mock-nav span {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+
+.lp-mock-nav span.on {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--primary) 40%, transparent);
+}
+
+.lp-mock-nav span.plus {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+/* Floating satellites */
+.lp-float {
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: color-mix(in oklab, oklch(1 0 0) 82%, transparent);
+  border: 1px solid oklch(1 0 0 / 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 1px 2px oklch(0.4 0.05 292 / 0.06),
+    0 24px 48px -22px oklch(0.35 0.1 292 / 0.4);
+  animation: lp-bob 7s ease-in-out infinite alternate;
+}
+
+@keyframes lp-bob {
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: translateY(6px);
+  }
+}
+
+.lp-float-streak {
+  top: 46px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: oklch(0.66 0.15 45);
+  animation-delay: -2s;
+}
+
+.lp-float-streak strong {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.lp-float-streak span {
+  font-size: 0.74rem;
+  color: var(--muted-foreground);
+}
+
+.lp-float-chapter {
+  bottom: 74px;
+  left: -6px;
+  width: 210px;
+  animation-delay: -4s;
+}
+
+.lp-float-eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--violet);
+}
+
+.lp-float-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  color: var(--foreground);
+}
+
+.lp-float-body {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.lp-float-know {
+  top: 150px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--foreground);
+  animation-delay: -1s;
+}
+
+.lp-float-know-ring svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  rotate: -90deg;
+}
+
+.lp-float-know-ring circle {
+  fill: none;
+  stroke: color-mix(in oklab, var(--violet) 18%, transparent);
+  stroke-width: 4;
+}
+
+.lp-float-know-ring .lp-ring-fill {
+  stroke: var(--violet);
+  stroke-linecap: round;
+  stroke-dasharray: 94.2;
+  stroke-dashoffset: 94.2;
+  animation: lp-ring 2.2s var(--ease-out) 1.2s forwards;
+}
+
+@keyframes lp-ring {
+  to {
+    stroke-dashoffset: 54.6;
+  }
+}
+
+.lp-hero-oracle {
+  right: -14px;
+  bottom: -10px;
+}
+
+.lp-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  width: 24px;
+  height: 38px;
+  margin-left: -12px;
+  border-radius: 14px;
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 30%, transparent);
+  display: none;
+}
+
+.lp-scroll-cue span {
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--foreground);
+  opacity: 0.6;
+  animation: lp-scroll 2s var(--ease-out) infinite;
+}
+
+@keyframes lp-scroll {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+/* Small phones: the stage shrinks as one unit so the composition holds. */
+@media (max-width: 480px) {
+  .lp-hero {
+    padding-top: 96px;
+  }
+
+  .lp-hero-stage {
+    height: 470px;
+  }
+
+  .lp-stage-layers {
+    transform: scale(0.86);
+    transform-origin: center top;
+  }
+
+  .lp-float-chapter {
+    left: -14px;
+  }
+
+  .lp-float-streak {
+    right: -12px;
+  }
+
+  .lp-orbit-2 {
+    display: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .lp-hero-grid {
+    grid-template-columns: 1.05fr 1fr;
+    gap: var(--space-8);
+  }
+
+  .lp-hero-stage {
+    height: 600px;
+  }
+
+  .lp-scroll-cue {
+    display: block;
+  }
+}
+
+/* ---------- Marquee ---------- */
+
+.lp-marquee {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 0;
+  border-block: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  background: color-mix(in oklab, var(--surface) 60%, var(--background));
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.lp-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lp-marquee 60s linear infinite;
+}
+
+.lp-marquee-group {
+  display: flex;
+}
+
+.lp-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding-right: 28px;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  color: color-mix(in oklab, var(--foreground) 72%, transparent);
+  white-space: nowrap;
+}
+
+.lp-marquee-item img {
+  opacity: 0.8;
+}
+
+@keyframes lp-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-marquee:hover .lp-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* ---------- Sections ---------- */
+
+.lp-section {
+  position: relative;
+  padding: 96px 0;
+}
+
+.lp-section h2 {
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  line-height: 1.08;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+  margin: 0 0 var(--space-5);
+}
+
+.lp-section-head {
+  max-width: 760px;
+  margin-bottom: var(--space-12);
+}
+
+.lp-section-lede {
+  font-size: clamp(1rem, 2.4vw, 1.12rem);
+  line-height: 1.65;
+  max-width: 36em;
+}
+
+@media (min-width: 960px) {
+  .lp-section {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 0;
+  }
+}
+
+/* ---------- Why: bento ---------- */
+
+.lp-bento {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lp-bento-card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--shadow-soft);
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out),
+    filter 0.9s var(--ease-out),
+    box-shadow 0.4s var(--ease-out);
+}
+
+/* Cursor spotlight on the card surface and border. */
+.lp-bento-card::before,
+.lp-mirror-demo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), oklch(0.85 0.08 300 / 0.28), transparent 60%);
+  transition: opacity 0.4s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-bento-card:hover::before,
+  .lp-mirror-demo:hover::before {
+    opacity: 1;
+  }
+
+  .lp-bento-card.in-view:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.lp-bento-card h3 {
+  font-size: 1.4rem;
+  color: var(--foreground);
+  margin: var(--space-6) 0 var(--space-2);
+}
+
+.lp-bento-card p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.lp-art {
+  height: 76px;
+}
+
+.lp-art-moments {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.lp-art-moments span {
+  flex: 1;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--tone-1), var(--tone-2));
+  opacity: 0.85;
+  transform-origin: bottom;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.lp-art-moments span:nth-child(1) {
+  height: 52%;
+}
+.lp-art-moments span:nth-child(2) {
+  height: 86%;
+}
+.lp-art-moments span:nth-child(3) {
+  height: 64%;
+}
+.lp-art-moments span:nth-child(4) {
+  height: 40%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-bento-card:hover .lp-art-moments span:nth-child(odd) {
+    transform: scaleY(1.15);
+  }
+  .lp-bento-card:hover .lp-art-moments span:nth-child(even) {
+    transform: scaleY(0.85);
+  }
+}
+
+.lp-art-moods {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lp-art-moods span {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid oklch(1 0 0 / 0.85);
+  box-shadow: 0 6px 14px -8px oklch(0.4 0.1 292 / 0.5);
+  transition: transform 0.45s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-bento-card:hover .lp-art-moods span {
+    transform: translateY(-8px);
+  }
+  .lp-bento-card:hover .lp-art-moods span:nth-child(2) {
+    transition-delay: 40ms;
+  }
+  .lp-bento-card:hover .lp-art-moods span:nth-child(3) {
+    transition-delay: 80ms;
+  }
+  .lp-bento-card:hover .lp-art-moods span:nth-child(4) {
+    transition-delay: 120ms;
+  }
+  .lp-bento-card:hover .lp-art-moods span:nth-child(5) {
+    transition-delay: 160ms;
+  }
+  .lp-bento-card:hover .lp-art-moods span:nth-child(6) {
+    transition-delay: 200ms;
+  }
+}
+
+.lp-art-line {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.lp-art-line path {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  transition: stroke-dashoffset 2s var(--ease-out) 0.3s;
+}
+
+.lp-art-line .lp-art-line-fill {
+  stroke: none;
+  fill: color-mix(in oklab, var(--violet) 14%, transparent);
+  opacity: 0;
+  transition: opacity 1.2s ease 1.2s;
+}
+
+.in-view .lp-art-line path {
+  stroke-dashoffset: 0;
+}
+
+.in-view .lp-art-line .lp-art-line-fill {
+  opacity: 1;
+}
+
+.lp-art-lang {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lp-art-lang > span:not(.lp-art-lang-swap) {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--accent-foreground);
+  background: var(--accent);
+}
+
+.lp-art-lang-swap {
+  color: var(--muted-foreground);
+  transition: transform 0.6s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-bento-card:hover .lp-art-lang-swap {
+    transform: rotate(180deg);
+  }
+}
+
+@media (min-width: 720px) {
+  .lp-bento {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .lp-bento {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .lp-bento-0 {
+    grid-column: span 4;
+  }
+  .lp-bento-1 {
+    grid-column: span 2;
+  }
+  .lp-bento-2 {
+    grid-column: span 3;
+  }
+  .lp-bento-3 {
+    grid-column: span 3;
+  }
+}
+
+/* ---------- How it works: moments showcase ---------- */
+
+.lp-how {
+  background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--accent) 35%, transparent) 60%, transparent);
+}
+
+.lp-moments {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lp-moment-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+.lp-moment-tab {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--surface-border);
+  background: color-mix(in oklab, var(--surface) 80%, transparent);
+  text-align: left;
+  cursor: pointer;
+  color: var(--foreground);
+  transition:
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out),
+    transform 0.16s var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+}
+
+.lp-moment-tab:active {
+  transform: scale(0.98);
+}
+
+.lp-moment-tab.active {
+  background: oklch(1 0 0 / 0.92);
+  border-color: color-mix(in oklab, var(--tone-1) 60%, var(--surface-border));
+  box-shadow: var(--shadow-soft);
+}
+
+.lp-moment-tab-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--tone-1), var(--tone-2));
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--tone-1) 22%, transparent);
+}
+
+.lp-moment-tab-text {
+  display: grid;
+}
+
+.lp-moment-tab-label {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.lp-moment-tab-window {
+  font-size: 0.76rem;
+  color: var(--muted-foreground);
+}
+
+.lp-moment-tab-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--tone-1), var(--tone-2));
+  animation: lp-progress linear forwards;
+}
+
+@keyframes lp-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.lp-moment-panel {
+  position: relative;
+  min-height: 340px;
+  padding: var(--space-10) var(--space-8);
+  border-radius: var(--radius-2xl);
+  border: 1px solid oklch(1 0 0 / 0.8);
+  box-shadow: var(--shadow-lift);
+  background: var(--tone-base);
+  transition: background-color 0.6s ease;
+}
+
+.lp-moment-panel-content {
+  position: relative;
+  max-width: 440px;
+  animation: lp-panel-in 0.7s var(--ease-out);
+}
+
+@keyframes lp-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+}
+
+.lp-moment-panel-window {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0 0 var(--space-2);
+}
+
+.lp-moment-panel h3 {
+  font-size: clamp(2.2rem, 7vw, 3.4rem);
+  font-weight: 300;
+  color: var(--foreground);
+  margin: 0 0 var(--space-3);
+}
+
+.lp-moment-panel-tagline {
+  font-size: 1.05rem;
+  margin: 0 0 var(--space-8);
+}
+
+.lp-moment-panel-question {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: oklch(1 0 0 / 0.66);
+  border: 1px solid oklch(1 0 0 / 0.9);
+  backdrop-filter: blur(10px);
+  max-width: 340px;
+}
+
+.lp-moment-panel-question span {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.lp-moment-panel-question p {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--foreground);
+}
+
+.lp-moment-panel-oracle {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  opacity: 0.95;
+}
+
+@media (max-width: 559px) {
+  .lp-moment-panel {
+    padding: var(--space-8) var(--space-5) 140px;
+  }
+
+  .lp-moment-panel-oracle {
+    right: 50%;
+    translate: 50% 0;
+  }
+}
+
+@media (min-width: 960px) {
+  .lp-moments {
+    grid-template-columns: 300px 1fr;
+    gap: var(--space-6);
+  }
+
+  .lp-moment-tabs {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+
+  .lp-moment-tab {
+    padding: 18px 20px;
+  }
+
+  .lp-moment-panel {
+    min-height: 420px;
+    padding: var(--space-14) var(--space-12);
+  }
+
+  .lp-moment-panel-oracle {
+    right: 40px;
+    bottom: 32px;
+  }
+}
+
+/* Mood thermometer */
+.lp-thermo {
+  margin-top: var(--space-12);
+}
+
+.lp-thermo-label {
+  font-size: 0.85rem;
+  margin: 0 0 var(--space-4);
+}
+
+.lp-thermo-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.lp-thermo-step {
+  position: relative;
+  height: 12px;
+  border-radius: var(--radius-full);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.8s var(--ease-out);
+  transition-delay: calc(var(--i) * 90ms);
+}
+
+.in-view .lp-thermo-step {
+  transform: scaleX(1);
+}
+
+.lp-thermo-name {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+@media (max-width: 559px) {
+  .lp-thermo-bar {
+    padding-bottom: 46px;
+  }
+
+  .lp-thermo-step:nth-child(even) .lp-thermo-name {
+    top: 40px;
+  }
+}
+
+@media (min-width: 560px) {
+  .lp-thermo-bar {
+    padding-bottom: 28px;
+  }
+
+  .lp-thermo-name {
+    font-size: 0.8rem;
+  }
+}
+
+/* ---------- Clean mirror ---------- */
+
+.lp-mirror-grid {
+  display: grid;
+  gap: var(--space-12);
+  align-items: center;
+}
+
+.lp-mirror-points {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-8) 0 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lp-mirror-points li {
+  position: relative;
+  padding-left: 30px;
+  color: var(--foreground);
+}
+
+.lp-mirror-points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35em;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: conic-gradient(from 180deg, var(--violet), var(--teal), var(--rose), var(--violet));
+  opacity: 0.85;
+}
+
+.lp-mirror-demo {
+  position: relative;
+  border-radius: var(--radius-2xl);
+}
+
+.lp-mirror-card {
+  position: relative;
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border-radius: var(--radius-2xl);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--shadow-lift);
+}
+
+.lp-mirror-tryit {
+  position: absolute;
+  top: -12px;
+  right: 24px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  box-shadow: 0 6px 16px -6px oklch(from var(--primary) l c h / 0.6);
+}
+
+.lp-mirror-card-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 0 0 var(--space-2);
+}
+
+.lp-mirror-card h3 {
+  font-size: 1.6rem;
+  color: var(--foreground);
+}
+
+.lp-mirror-card-body {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: color-mix(in oklab, var(--foreground) 82%, transparent);
+  margin: 0 0 var(--space-6);
+}
+
+.lp-mirror-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.lp-verdict {
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--surface-border);
+  background: oklch(1 0 0 / 0.7);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--ease-out),
+    color 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out),
+    transform 0.16s var(--ease-out);
+}
+
+.lp-verdict:active {
+  transform: scale(0.96);
+}
+
+.lp-verdict.active {
+  background: color-mix(in oklab, var(--destructive) 14%, white);
+  border-color: color-mix(in oklab, var(--destructive) 40%, transparent);
+  color: oklch(0.45 0.14 22);
+}
+
+.lp-verdict-true.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.lp-mirror-ack {
+  margin: var(--space-4) 0 0;
+  min-height: 1.5em;
+  font-size: 0.9rem;
+  color: var(--accent-foreground);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.35s var(--ease-out),
+    transform 0.35s var(--ease-out);
+}
+
+.lp-mirror-ack.show {
+  opacity: 1;
+  transform: none;
+}
+
+@media (min-width: 960px) {
+  .lp-mirror-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-16);
+  }
+
+  .lp-mirror-card {
+    padding: var(--space-10);
+  }
+}
+
+/* ---------- Oracle ---------- */
+
+.lp-oracle {
+  overflow: hidden;
+}
+
+.lp-oracle-grid {
+  display: grid;
+  gap: var(--space-10);
+  align-items: center;
+}
+
+.lp-oracle-figure {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+}
+
+.lp-oracle-halo {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, oklch(0.8 0.1 300 / 0.5), oklch(0.85 0.08 200 / 0.4), oklch(0.88 0.08 60 / 0.4), oklch(0.8 0.1 300 / 0.5));
+  filter: blur(40px);
+  animation: lp-spin 24s linear infinite;
+}
+
+.lp-meter {
+  margin-top: var(--space-8);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: color-mix(in oklab, oklch(1 0 0) 70%, transparent);
+  border: 1px solid oklch(1 0 0 / 0.85);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-soft);
+}
+
+.lp-meter-label {
+  font-size: 1rem;
+  color: var(--foreground);
+  margin: 0 0 var(--space-3);
+}
+
+.lp-meter-label strong {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+
+.lp-meter-track {
+  height: 8px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: color-mix(in oklab, var(--violet) 14%, transparent);
+}
+
+.lp-meter-fill {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--violet), var(--teal));
+}
+
+.lp-understandings {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-5) 0 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lp-understanding {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: var(--foreground);
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 0.6s var(--ease-out),
+    transform 0.6s var(--ease-out);
+  transition-delay: calc(400ms + var(--i) * 120ms);
+}
+
+.lp-meter.in-view .lp-understanding {
+  opacity: 1;
+  transform: none;
+}
+
+.lp-understanding-kind {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lp-understanding.light .lp-understanding-kind {
+  color: oklch(0.45 0.1 85);
+  background: oklch(0.93 0.06 85);
+}
+
+.lp-understanding.dark .lp-understanding-kind {
+  color: oklch(0.4 0.1 292);
+  background: oklch(0.9 0.05 292);
+}
+
+@media (min-width: 960px) {
+  .lp-oracle-grid {
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: var(--space-16);
+  }
+
+  .lp-oracle-figure {
+    min-height: 460px;
+  }
+
+  .lp-oracle-halo {
+    width: 420px;
+    height: 420px;
+  }
+}
+
+/* ---------- Facts ---------- */
+
+.lp-facts {
+  padding: 72px 0;
+  border-block: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+}
+
+.lp-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-10) var(--space-6);
+}
+
+.lp-fact-value {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 9vw, 4.2rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.lp-fact-value span {
+  font-size: 0.42em;
+  letter-spacing: 0;
+  color: var(--violet);
+}
+
+.lp-fact-label {
+  margin: var(--space-2) 0 0;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 860px) {
+  .lp-facts-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .lp-fact + .lp-fact {
+    border-left: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+    padding-left: var(--space-8);
+  }
+}
+
+/* ---------- Closing ---------- */
+
+.lp-closing {
+  overflow: hidden;
+  text-align: center;
+}
+
+.lp-closing-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 80vmax;
+  height: 50vmax;
+  translate: -50% -50%;
+  z-index: -1;
+  background: radial-gradient(closest-side, oklch(0.88 0.08 300 / 0.7), oklch(0.92 0.06 200 / 0.4) 55%, transparent);
+  filter: blur(20px);
+}
+
+.lp-closing-inner {
+  display: grid;
+  justify-items: center;
+}
+
+.lp-closing-title {
+  font-size: clamp(2.4rem, 9vw, 5rem) !important;
+  margin-top: var(--space-4) !important;
+}
+
+.lp-closing-title span {
+  display: block;
+}
+
+.lp-closing-inner .lp-section-lede {
+  margin: 0 auto var(--space-8);
+}
+
+.lp-closing-ctas {
+  justify-content: center;
+}
+
+/* ---------- Footer ---------- */
+
+.lp-footer {
+  position: relative;
+  overflow: hidden;
+  padding: 72px 0 0;
+  background: color-mix(in oklab, var(--accent) 30%, var(--background));
+  border-top: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+}
+
+.lp-footer-grid {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.lp-footer-brand p {
+  margin: var(--space-4) 0 0;
+  max-width: 28em;
+}
+
+.lp-footer-promise {
+  margin-top: var(--space-2) !important;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--foreground) !important;
+}
+
+.lp-footer-col {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.lp-footer-col p {
+  margin: 0 0 var(--space-1);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.lp-footer-col a {
+  width: fit-content;
+  color: var(--foreground);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-footer-col a:hover {
+    color: var(--primary);
+  }
+}
+
+.lp-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-12);
+  padding-top: var(--space-6);
+  border-top: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+}
+
+.lp-footer-bottom p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.lp-footer-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.lp-footer-top svg {
+  transition: transform 0.3s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-footer-top:hover svg {
+    transform: translateY(-3px);
+  }
+}
+
+/* Oversized wordmark bleeding off the bottom edge. */
+.lp-footer-wordmark {
+  margin: var(--space-6) 0 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 22vw;
+  line-height: 0.78;
+  letter-spacing: -0.05em;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--violet) 45%, transparent), transparent 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  translate: 0 18%;
+}
+
+@media (min-width: 720px) {
+  .lp-footer-grid {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-aurora-blob,
+  .lp-stars,
+  .lp-orbit,
+  .lp-float,
+  .lp-marquee-track,
+  .lp-oracle-halo,
+  .lp-pill-dot::after,
+  .lp-mock-mood.picked,
+  .lp-scroll-cue span {
+    animation: none;
+  }
+
+  .lp-enter,
+  .lp-word {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .reveal {
+    transform: none;
+    filter: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .lp-layer {
+    translate: none;
+  }
+
+  .lp-float-know-ring .lp-ring-fill {
+    animation: none;
+    stroke-dashoffset: 54.6;
   }
 }

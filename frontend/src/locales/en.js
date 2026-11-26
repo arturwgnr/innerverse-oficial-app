@@ -121,6 +121,16 @@ export default {
       "The Oracle finally caught up, an earlier entry just came through.",
       "Connection's back, your held entry is written down now.",
     ],
+    // App-wide analysis watcher (EDITS.md batch 2).
+    analysisReady: [
+      "Your reading is ready. It's waiting in Analysis.",
+      "The Oracle finished writing. Have a look in Analysis.",
+      "A new chapter just landed in Analysis.",
+    ],
+    analysisFailed: [
+      "That reading didn't come through. You can retry it in Analysis.",
+      "Something went wrong writing that one. Retry it from Analysis whenever you like.",
+    ],
     analysisDeleted: [
       "Removed. That chapter is gone from the chronicle.",
       "Gone, as asked. What you wrote stays, only that reading of it left.",
@@ -131,6 +141,7 @@ export default {
   // round 2 #1, Hick's Law: fewer choices). Calendar and Settings moved
   // behind the hamburger menu instead of competing for bottom nav space.
   nav: {
+    analysisReady: "new reading ready",
     home: "Home",
     calendar: "Calendar",
     fast: "Fast",
@@ -149,103 +160,146 @@ export default {
     heading: "What's new",
     empty: "Nothing new yet.",
   },
+  // Landing page, rebuilt for EDITS.md batch 2 ("premium, a large app, not a
+  // simple page with no motion"). Every section's copy lives here, the
+  // component only lays it out.
   landing: {
     nav: {
+      linkWhy: "Why write",
       linkHowItWorks: "How it works",
-      linkFeatures: "Features",
+      linkMirror: "Clean mirror",
       linkOracle: "The Oracle",
-      cta: "Open the app",
+      signIn: "Sign in",
+      cta: "Get started",
     },
     hero: {
-      eyebrow: "A quiet place to hear yourself",
-      title: "Your inner universe, ",
-      titleAccent: "one moment at a time.",
-      body: "Innerverse is a journaling app for emotional self-awareness. Answer one honest question a few times a day, by text or voice, and watch the shape of your inner life appear.",
+      eyebrow: "Journaling for emotional self-awareness",
+      titleLines: ["Your inner universe,", "one moment", "at a time."],
+      body: "Answer one honest question a few times a day, by text or voice. Innerverse reads what you write, remembers it, and slowly shows you the shape of your inner life.",
       cta: "Begin your practice",
-      secondaryCta: "How it works?",
-      badges: ["Private by design", "No streaks, no guilt", "2 minutes a day"],
-      // Rotates in the hero's framed preview card (EDITS.md round 2 #2), so
-      // it reads like the app already mid-use rather than a static mockup.
-      // At least 3 variations each of "yesterday" and "tomorrow", plus the
-      // original "today" prompt as the anchor.
-      previewLines: [
-        { label: "Today", quote: "What do you want today to feel like?" },
-        {
-          label: "Yesterday",
-          quote: "You wrote about feeling steady by evening.",
-        },
-        {
-          label: "Tomorrow",
-          quote: "Want to set an intention before it sets one for you?",
-        },
-        {
-          label: "Yesterday",
-          quote: "You noticed the afternoon slump again, right on time.",
-        },
-        {
-          label: "Tomorrow",
-          quote: "Same time, same honest question, whenever you're ready.",
-        },
-        {
-          label: "Yesterday",
-          quote: "Decompress mode caught what the rest of the day didn't.",
-        },
-        {
-          label: "Tomorrow",
-          quote: "A clean page. Nothing carries over unless you want it to.",
-        },
-      ],
+      secondaryCta: "See how it works",
+      badges: ["Private by design", "Gentle streaks, no guilt", "2 minutes a day"],
+      mock: {
+        greeting: "Good evening, Ana.",
+        moment: "Night",
+        question: "What are you still carrying from today?",
+        typed: [
+          "I kept saying yes to things I didn't want to do.",
+          "The walk after lunch helped more than I expected.",
+          "I think I'm more tired than I'm admitting.",
+        ],
+        moodLabel: "How does it feel?",
+        save: "Save",
+        streakCount: "12",
+        streakUnit: "day streak",
+        chapterEyebrow: "New chapter",
+        chapterTitle: "A Quiet Turning",
+        chapterBody: "Third evening this week you named the yes you didn't mean.",
+        knowLabel: "I know 42% of you",
+      },
     },
-    // Simplified (EDITS.md round 2 #2): the body paragraph plus three full
-    // sentence-length feature cards was too much text for one 100vh section,
-    // shorter body, shorter card copy, same three ideas.
-    whyJournaling: {
+    marquee: [
+      "What did today ask of you?",
+      "Where did your energy go?",
+      "What would you tell this morning's version of you?",
+      "What are you avoiding looking at?",
+      "What felt lighter than expected?",
+      "Who did you need today?",
+      "What are you proud of, quietly?",
+    ],
+    why: {
       eyebrow: "Why journaling works",
       title: "Most of what happens to you never gets looked at twice.",
-      titleAccent: "Innerverse is where it finally does.",
-      body: "Writing it down does what thinking alone can't, it slows the moment down enough to actually see it.",
-      features: [
+      titleAccent: "This is where it finally does.",
+      body: "Writing slows a moment down enough to actually see it. Innerverse makes that a two minute habit instead of a blank page.",
+      cards: [
         {
-          icon: "◎",
           title: "Moments, not chores",
-          body: "No streaks to protect, no guilt for the days you skip.",
+          body: "Four natural check-ins across the day. Skip one, nothing breaks. Your streak forgives up to seven quiet days.",
         },
         {
-          icon: "◐",
           title: "Fast mode",
-          body: "A mood and a few bullets still count as showing up.",
+          body: "No words today? A mood and a few reasons still count as showing up.",
         },
         {
-          icon: "◍",
           title: "Patterns, gently told",
-          body: "Nothing claimed without your words behind it.",
+          body: "Every entry gets its own deep reading, grounded in what you actually wrote. Nothing claimed without your words behind it.",
+        },
+        {
+          title: "Your language, always",
+          body: "Write in English or Portuguese. The analysis answers in the language you wrote in.",
         },
       ],
     },
     moments: {
       eyebrow: "Four moments, one day",
-      title:
-        "The day already has a shape. Innerverse just asks you to notice it.",
-      moodLegendLabel: "Six ways a moment can feel",
+      title: "The day already has a shape. Innerverse asks you to notice it.",
+      sampleLabel: "A question for this moment",
+      samples: {
+        morning: "What do you want today to feel like?",
+        afternoon: "Where did your energy go since this morning?",
+        night: "What are you still carrying from today?",
+        decompress: "No question. Just let it out.",
+      },
+      moodLegendLabel: "Six ways a moment can feel, from heavy to radiant",
     },
-    oracleSection: {
+    mirror: {
+      eyebrow: "The clean mirror",
+      title: "Honest, never harsh.",
+      body: "Innerverse won't flatter you and won't lecture you. Every reading is grounded in your own words, and when it gets you wrong, you say so. That correction is remembered and shapes every reading after it.",
+      points: [
+        "No empty praise, no invented drama",
+        "Tap \"That's not it\" on any line it gets wrong",
+        "Corrections are kept, never quietly forgotten",
+      ],
+      cardEyebrow: "Tuesday, night",
+      cardTitle: "The Yes You Didn't Mean",
+      cardBody: "You described the meeting as fine, but three separate times you wrote about agreeing before you had decided. It reads less like a busy day and more like a pattern of saying yes to keep things smooth.",
+      wrong: "That's not it",
+      right: "True",
+      wrongAck: "Noted. I'll read the next one with that in mind.",
+      rightAck: "Kept. This becomes part of how I understand you.",
+      tryIt: "Try it",
+    },
+    oracle: {
       eyebrow: "A companion that remembers",
-      quote:
-        "The more you write, the more I see. Not just what happened, but the patterns beneath it.",
-      quoteSub:
-        "Your words become a map. Over time, I learn the way you think.",
+      title: "The more you write, the more it sees.",
+      body: "The Oracle keeps a living picture of you: your strengths, your blind spots, the patterns underneath. It shows you exactly how much it knows, and lets you correct it.",
+      meterLabel: "I know",
+      meterSuffix: "of you",
+      light: "Light",
+      dark: "Blind spots",
+      understandings: [
+        { kind: "light", text: "You recover fastest after time outdoors" },
+        { kind: "dark", text: "Rest only feels allowed once everything is done" },
+        { kind: "light", text: "Mornings are when you think most clearly" },
+        { kind: "dark", text: "You soften hard news before you even say it" },
+      ],
     },
+    numbers: [
+      { value: 4, suffix: "", label: "moments in a day" },
+      { value: 6, suffix: "", label: "shades of mood" },
+      { value: 7, suffix: " days", label: "of streak grace" },
+      { value: 2, suffix: " min", label: "is all it takes" },
+    ],
     closing: {
-      body: "Just write. Over time, the pieces begin to connect.",
+      title: "Just write.",
+      titleAccent: "Over time, the pieces connect.",
+      body: "Two minutes. One honest question. Your first one is waiting.",
+      cta: "Begin your practice",
+      signIn: "I already have an account",
     },
     footer: {
-      tagline: "Built for one, and for however many need it.",
+      tagline: "A quiet journaling app for emotional self-awareness.",
       promise: "Honest, never harsh.",
       exploreHeading: "Explore",
       accountHeading: "Account",
-      whyItWorks: "Why it works",
+      whyItWorks: "Why write",
       howItWorks: "How it works",
+      mirror: "Clean mirror",
       oracle: "The Oracle",
+      signIn: "Sign in",
+      signUp: "Create account",
       copyright: "Innerverse. All rights reserved.",
       backToTop: "Back to top",
     },
@@ -290,7 +344,7 @@ export default {
     streakTiers: [
       { min: 0, messages: ["Start your streak today.", "Today's a good day to begin one."] },
       { min: 1, messages: ["Day one. Come back tomorrow.", "It starts here. See you tomorrow."] },
-      { min: 2, messages: ["A rhythm is forming.", "Back to back, keep it going."] },
+      { min: 2, messages: ["A rhythm is forming.", "Showing up, keep it going."] },
       { min: 4, messages: ["Nice momentum.", "This is starting to feel like a habit."] },
       { min: 7, messages: ["A full week, and counting.", "Real consistency, and it shows."] },
       { min: 14, messages: ["Deep in a real rhythm now.", "This is who you are now."] },
@@ -508,7 +562,7 @@ export default {
     title: "Your numbers",
     note: "The shape of your habit so far, plainly counted.",
     totalEntries: "Total entries",
-    currentStreak: "Day streak",
+    currentStreak: "Day streak (7-day grace)",
     moodFrequency: "Mood, how often",
     momentBreakdown: "Moments logged",
     weeklyTrend: "Last 8 weeks",

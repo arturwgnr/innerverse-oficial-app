@@ -1,4 +1,5 @@
 import { callLLMJson } from "./llm.js";
+import { getLanguageInstruction } from "../lib/language.js";
 
 // Round 7 (adicional): "Quem é {user}", a flowing narrative in the Oracle's
 // voice describing who this person is, built from their living_profile
@@ -36,14 +37,17 @@ const CHRONICLE_SCHEMA = {
   required: ["paragraphs"],
 };
 
-export async function generateChronicle({ livingProfile, recentTitles }) {
+// language (EDITS.md batch 2): Chronicle and Chapters had no language
+// instruction at all and always came back in English, now they follow the
+// language the user actually writes their entries in (see routes).
+export async function generateChronicle({ livingProfile, recentTitles, language }) {
   const userMessage = JSON.stringify({
     living_profile: livingProfile || {},
     recent_chapter_titles: recentTitles || [],
   });
 
   return callLLMJson({
-    system: CHRONICLE_SYSTEM_PROMPT,
+    system: `${getLanguageInstruction(language)}\n\n${CHRONICLE_SYSTEM_PROMPT}\n\n${getLanguageInstruction(language)}`,
     messages: [{ role: "user", content: userMessage }],
     maxTokens: 900,
     responseSchema: CHRONICLE_SCHEMA,
@@ -85,14 +89,14 @@ const CHAPTER_SCHEMA = {
   required: ["title", "paragraphs"],
 };
 
-export async function generateChapter({ analyses }) {
+export async function generateChapter({ analyses, language }) {
   const userMessage = JSON.stringify({ analyses });
 
   // cheap: true (UPDATES.md's OPENROUTER_MODEL_CHEAP distinction) would
   // undersell this one on the OpenRouter fallback path, it is meant to feel
   // like a real chapter, not a background bookkeeping call.
   return callLLMJson({
-    system: CHAPTER_SYSTEM_PROMPT,
+    system: `${getLanguageInstruction(language)}\n\n${CHAPTER_SYSTEM_PROMPT}\n\n${getLanguageInstruction(language)}`,
     messages: [{ role: "user", content: userMessage }],
     maxTokens: 900,
     responseSchema: CHAPTER_SCHEMA,

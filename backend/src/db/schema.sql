@@ -350,3 +350,23 @@ select
   'Welcome to What''s New',
   'This is where you''ll hear about updates to Innerverse, new features and fixes, each one dated so you can see exactly when it shipped.'
 where not exists (select 1 from notifications);
+
+-- What's New, personalized + bilingual (EDITS.md batch 2, "streaks are
+-- back"): title/body may carry a {name} placeholder that the route swaps
+-- for the reader's preferred name, *_pt columns hold the Portuguese copy
+-- (null falls back to the English one). slug makes hand-seeded rows
+-- idempotent so re-running migrate never duplicates an announcement.
+alter table notifications add column if not exists title_pt text;
+alter table notifications add column if not exists body_pt text;
+alter table notifications add column if not exists slug text;
+create unique index if not exists notifications_slug_idx on notifications (slug) where slug is not null;
+
+insert into notifications (slug, title, body, title_pt, body_pt)
+values (
+  'streaks-are-back',
+  'Streaks are back (and they forgive you)',
+  'Hi {name}, streaks are back. Every day you write adds one. Skipped a day? Two? We don''t panic and neither should you: your streak only resets after more than 7 full days of silence. Basically a streak with a very relaxed personality.',
+  'Os streaks voltaram (e te perdoam)',
+  'Oi {name}, os streaks voltaram. Cada dia que você escreve soma um. Pulou um dia? Dois? A gente não entra em pânico e você também não precisa: seu streak só zera depois de mais de 7 dias inteiros sem nenhuma entrada. Basicamente um streak com uma personalidade bem tranquila.'
+)
+on conflict (slug) where slug is not null do nothing;

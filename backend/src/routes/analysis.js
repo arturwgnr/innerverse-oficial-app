@@ -21,7 +21,7 @@ const router = Router();
 // picks it up cleanly rather than calling it on a 'processing' row directly.
 async function recoverStuckAnalyses(userId) {
   const { rows } = await pool.query(
-    `select id, moment, mode, text_content, mood, bullets, occurred_at
+    `select id, moment, mode, language, text_content, mood, bullets, occurred_at
      from entries
      where user_id = $1
        and (
@@ -97,13 +97,37 @@ router.get("/", requireAuth, async (req, res) => {
   res.json({ analyses: [...analysesById.values()] });
 });
 
+// Lightweight status feed for the app-wide analysis watcher (EDITS.md batch
+// 2: auto-show the result and badge the nav when it's ready, surface a
+// failure right away). Only ids and statuses, no analysis bodies, cheap
+// enough to poll every few seconds while something is generating. Returns
+// everything still in flight plus anything that settled in the last day,
+// so a client that was away (closed tab, other screen) can still see the
+// transition it missed.
+router.get("/status", requireAuth, async (req, res) => {
+  recoverStuckAnalyses(req.user.id);
+  const { rows } = await pool.query(
+    `select id, analysis_status as status
+     from entries
+     where user_id = $1
+       and (
+         analysis_status in ('pending', 'processing')
+         or (analysis_status in ('ready', 'failed') and updated_at > now() - interval '1 day')
+       )
+     order by occurred_at desc
+     limit 50`,
+    [req.user.id]
+  );
+  res.json({ entries: rows });
+});
+
 // Manual retry path for a card stuck at 'failed' (UPDATES.md round 4 #3):
 // the automatic recoverStuckAnalyses() sweep above only ever catches rows
 // still at 'pending', a 'failed' row needs its own explicit endpoint since
 // nothing else ever revisits it.
 router.post("/:entryId/retry", requireAuth, async (req, res) => {
   const { rows } = await pool.query(
-    `select id, moment, mode, text_content, mood, bullets, occurred_at
+    `select id, moment, mode, language, text_content, mood, bullets, occurred_at
      from entries where id = $1 and user_id = $2 and analysis_status = 'failed'`,
     [req.params.entryId, req.user.id]
   );

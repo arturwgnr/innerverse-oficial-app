@@ -1,6 +1,6 @@
 import { callLLMJson } from "./llm.js";
 import { describeMood } from "../lib/moods.js";
-import { getLanguageInstruction } from "../lib/language.js";
+import { getLanguageInstruction, resolveEntryLanguage, dominantLanguage } from "../lib/language.js";
 
 // Deep, standalone analysis of a single journal entry (replaces the old
 // cross-entry Patterns concept, see CLAUDE.md/UPDATES.md). Grounded in the
@@ -64,6 +64,13 @@ const ENTRY_ANALYSIS_SCHEMA = {
 };
 
 export async function generateEntryAnalysis({ entry, livingProfile, recentEntries }) {
+  // EDITS.md batch 2: the language the entry text is written in, re-checked
+  // here too so rows saved before detection existed (stored with the UI
+  // language) also come back right. Stated at the top AND the bottom of the
+  // system prompt, a single line at the end was losing to the English
+  // context around it.
+  const language = resolveEntryLanguage(entry);
+  const languageInstruction = getLanguageInstruction(language);
   // mood is a bare 1-6 integer on the row (UPDATES.md round 3 #2), described
   // here (e.g. "Bright (5/6)") so a fresh model call has the same context a
   // reader with the app's own locale files would, instead of an unexplained
@@ -78,7 +85,7 @@ export async function generateEntryAnalysis({ entry, livingProfile, recentEntrie
       mood: describeMood(entry.mood),
       bullets: entry.bullets,
       occurred_at: entry.occurred_at,
-      language: entry.language,
+      language,
     },
   });
 
@@ -86,7 +93,7 @@ export async function generateEntryAnalysis({ entry, livingProfile, recentEntrie
   // deep analysis the user actually reads, see UPDATES.md "Prompt: fallback
   // automático Gemini -> OpenRouter (Claude)".
   return callLLMJson({
-    system: `${ENTRY_ANALYSIS_SYSTEM_PROMPT}\n\n${getLanguageInstruction(entry.language)}`,
+    system: `${languageInstruction}\n\n${ENTRY_ANALYSIS_SYSTEM_PROMPT}\n\n${languageInstruction}`,
     messages: [{ role: "user", content: userMessage }],
     maxTokens: 500,
     responseSchema: ENTRY_ANALYSIS_SCHEMA,
@@ -151,14 +158,14 @@ export async function analyzeAboutMe({ entries, livingProfile }) {
   });
 
   // entries is ordered most-recent-first (see routes/aboutMe.js), so its own
-  // language is the simplest signal for which language this whole batch
-  // should read in, no "dominant language" logic needed (UPDATES.md).
-  const outputLanguage = entries[0]?.language;
+  // language decides the batch output (EDITS.md batch 2: now the majority
+  // detected language of the 10 most recent, see lib/language.js).
+  const outputLanguage = dominantLanguage(entries.slice(0, 10));
 
   // Flagship OpenRouter model on fallback, same reasoning as
   // generateEntryAnalysis above: also deep, user-facing content.
   return callLLMJson({
-    system: `${ABOUT_ME_SYSTEM_PROMPT}\n\n${getLanguageInstruction(outputLanguage)}`,
+    system: `${getLanguageInstruction(outputLanguage)}\n\n${ABOUT_ME_SYSTEM_PROMPT}\n\n${getLanguageInstruction(outputLanguage)}`,
     messages: [{ role: "user", content: userMessage }],
     maxTokens: 900,
     responseSchema: ABOUT_ME_SCHEMA,

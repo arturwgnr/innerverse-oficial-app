@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { api } from "../lib/api.js";
@@ -6,6 +6,7 @@ import { pickLine } from "../lib/toastCopy.js";
 import { ScreenTitle } from "../components/AppShell.jsx";
 import { AnalysisSkeleton } from "../components/Skeleton.jsx";
 import { LoadError } from "../components/LoadError.jsx";
+import { useAnalysisWatch } from "../context/AnalysisWatchContext.jsx";
 
 const FREE_DAILY_ANALYSIS_LIMIT = 5;
 
@@ -83,14 +84,33 @@ export function Analysis() {
       .catch((err) => setError(err.message));
   }
 
-  useEffect(() => {
-    loadAnalyses();
+  function loadEntries() {
     api
       .get("/api/entries")
       .then((data) => setEntries(data))
       .catch(() => {});
+  }
+
+  useEffect(() => {
+    loadAnalyses();
+    loadEntries();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Auto-show (EDITS.md batch 2): the app-wide watcher bumps `version`
+  // whenever an analysis settles, ready or failed, so a "Reading this one
+  // now" card turns into the finished reading (or the failed card with its
+  // retry) in place, without the user leaving and coming back. Skips the
+  // first render, the mount effect above already loaded everything.
+  const { version: analysisVersion, refresh: refreshWatch } = useAnalysisWatch();
+  const seenVersion = useRef(analysisVersion);
+  useEffect(() => {
+    if (seenVersion.current === analysisVersion) return;
+    seenVersion.current = analysisVersion;
+    loadAnalyses();
+    loadEntries();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [analysisVersion]);
 
   // Filters narrow which weeks have visible content, jumping back to the
   // most recent one on every change avoids landing on a now-empty week.
@@ -126,6 +146,8 @@ export function Analysis() {
     try {
       await api.post(`/api/analysis/${entryId}/retry`);
       setEntries((prev) => (prev || []).map((e) => (e.id === entryId ? { ...e, analysis_status: "processing" } : e)));
+      // Retried card is generating again, have the watcher follow it.
+      refreshWatch();
     } catch (err) {
       showToast(err.message, "error");
     } finally {

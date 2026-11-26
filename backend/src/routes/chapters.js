@@ -2,6 +2,7 @@ import { Router } from "express";
 import { pool } from "../db/pool.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { generateChapter } from "../services/narrative.js";
+import { dominantLanguage } from "../lib/language.js";
 
 const router = Router();
 
@@ -58,7 +59,11 @@ async function generateChapterFromBatch(userId, batch) {
   }
   const analyses = [...analysesById.values()];
 
-  const result = await generateChapter({ analyses });
+  const { rows: languageRows } = await pool.query(
+    `select language, text_content, bullets from entries where id = any($1::uuid[]) order by occurred_at desc`,
+    [entryIds]
+  );
+  const result = await generateChapter({ analyses, language: dominantLanguage(languageRows) });
   await pool.query(
     `insert into narrative_summaries (user_id, period_type, period_start, period_end, content)
      values ($1, 'month', $2, $3, $4)`,

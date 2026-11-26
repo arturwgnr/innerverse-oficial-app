@@ -2,6 +2,7 @@ import { Router } from "express";
 import { pool } from "../db/pool.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { generateChronicle } from "../services/narrative.js";
+import { dominantLanguage } from "../lib/language.js";
 
 const router = Router();
 
@@ -57,9 +58,13 @@ router.get("/", requireAuth, async (req, res) => {
     return res.status(503).json({ error: "The chronicle requires an LLM key to be configured" });
   }
 
-  const [{ rows: profileRows }, { rows: recentAnalyses }] = await Promise.all([
+  const [{ rows: profileRows }, { rows: recentAnalyses }, { rows: languageRows }] = await Promise.all([
     pool.query("select profile from living_profiles where user_id = $1", [userId]),
     pool.query("select title from entry_analyses where user_id = $1 order by created_at desc limit 5", [userId]),
+    pool.query(
+      "select language, text_content, bullets from entries where user_id = $1 order by occurred_at desc limit 10",
+      [userId]
+    ),
   ]);
 
   let result;
@@ -67,6 +72,7 @@ router.get("/", requireAuth, async (req, res) => {
     result = await generateChronicle({
       livingProfile: profileRows[0]?.profile,
       recentTitles: recentAnalyses.map((r) => r.title),
+      language: dominantLanguage(languageRows),
     });
   } catch (err) {
     console.warn("Chronicle generation failed:", err.message);

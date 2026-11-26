@@ -6,6 +6,7 @@ import { embedText } from "../services/voyage.js";
 import { mergeProfile } from "../services/profileMerge.js";
 import { generateEntryAnalysis } from "../services/analysis.js";
 import { describeMood } from "../lib/moods.js";
+import { detectLanguage } from "../lib/language.js";
 
 const FREE_DAILY_ANALYSIS_LIMIT = 5;
 
@@ -157,6 +158,10 @@ router.post("/", requireAuth, async (req, res) => {
   }
   const data = parsed.data;
   const retroactive = isRetroactive(data.occurredAt);
+  // The language the entry is actually written in wins over the UI setting
+  // the client sent (EDITS.md batch 2): a Portuguese entry written with the
+  // app still in English must get its analysis back in Portuguese.
+  const language = detectLanguage([data.textContent, ...(data.bullets || [])].filter(Boolean).join(" ")) || data.language;
 
   const { rows } = await pool.query(
     `insert into entries
@@ -167,7 +172,7 @@ router.post("/", requireAuth, async (req, res) => {
       req.user.id,
       data.moment,
       data.mode,
-      data.language,
+      language,
       data.prompt || null,
       data.textContent || null,
       data.audioUrl || null,

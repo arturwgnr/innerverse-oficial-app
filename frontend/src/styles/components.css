@@ -1230,6 +1230,36 @@ textarea:focus {
   color: var(--primary);
 }
 
+/* Finished analysis waiting to be read (EDITS.md batch 2). Same dot
+   language as the notifications bell, with a single soft pulse on arrival
+   so it's noticed, then it sits still (no endless animation competing for
+   attention on every screen). */
+.bottom-nav-glyph {
+  position: relative;
+}
+
+.bottom-nav-dot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  background: var(--destructive);
+  box-shadow: 0 0 0 2px var(--background);
+  animation: bottom-nav-dot-in 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes bottom-nav-dot-in {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-dot { animation: none; }
+}
+
 .bottom-nav-item a.active .bottom-nav-glyph {
   background: var(--accent);
   color: var(--accent-foreground);

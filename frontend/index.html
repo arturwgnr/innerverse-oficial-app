@@ -2,10 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- fav.png (UPDATES.md round 4), synced from /fav/icon at the project
-         root by scripts/sync-assets.js, same drop-folder convention as the
-         Oracle photos and music. Replaces the old placeholder favicon.svg. -->
-    <link rel="icon" type="image/png" href="/fav/icon/fav.png" />
+    <!-- Favicon (EDITS.md batch 2): square crops of /fav/icon/fav.png, the
+         original is a wide 669x373 canvas with the star small in the middle,
+         which browsers squashed into an unreadable tab icon. Generated once
+         into public/icon, the ?v query busts any cached old icon. -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon/fav-32.png?v=2" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon/fav-192.png?v=2" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon/fav.png?v=2" />
+    <link rel="shortcut icon" href="/icon/fav-32.png?v=2" />
+    <link rel="apple-touch-icon" href="/icon/apple-touch-icon.png?v=2" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Innerverse</title>
     <meta name="description" content="A quiet journaling app for emotional self-awareness. Answer one honest question a few times a day and watch the shape of your inner life appear." />
